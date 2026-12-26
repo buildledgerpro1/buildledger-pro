@@ -55,7 +55,29 @@
     .green { color: #059669; font-weight: 700; }
     .red { color: #e11d48; font-weight: 700; }
     .act-btn { padding: 4px 8px; border-radius: 6px; font-size: 12px; margin-inline-end: 4px; }
-    <main id="authScreen" class="card auth-box no-print">
+    .act-edit { background: #e0f2fe; color: #0369a1; }
+    .act-del { background: #fee2e2; color: #b91c1c; }
+    .todo-item { display: flex; align-items: center; justify-content: space-between; padding: 10px; border: 1px solid #e2e8f0; border-radius: 10px; margin-top: 8px; font-size: 13px; background: #f8fafc; }
+    .todo-badge { background: #fef3c7; color: #b45309; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; }
+    @media print { .no-print { display: none !important; } html, body { height: auto !important; min-height: 0 !important; background: #fff !important; } .card { box-shadow: none !important; border: none !important; margin: 0 !important; padding: 10px 0 !important; } }
+  </style>
+</head>
+<body>
+  <script>
+    const SUPABASE_URL = ["https://lljlyjpolzbzdnpaotbd", "supabase", "co"].join(".");
+    const SUPABASE_KEY = "sb_publishable_LyVzxfzCP4oEp-JvMpEK0w_e-6iMD5z";
+    const WHISH_PHONE = "+961 70 434 714";
+  </script>
+
+  <header class="no-print">
+    <div class="brand"><span class="badge">BL</span><span>BuildLedger Pro</span></div>
+    <div class="nav-btns">
+      <button onclick="toggleLang()" id="langBtn" class="btn-lang">English</button>
+      <button onclick="logout()" id="logoutBtn" class="btn-logout hidden" data-ar="خروج" data-en="Logout">خروج</button>
+    </div>
+  </header>
+
+  <main id="authScreen" class="card auth-box no-print">
     <h2 class="title" data-ar="تسجيل الدخول إلى BuildLedger Pro" data-en="Sign In to BuildLedger Pro">تسجيل الدخول إلى BuildLedger Pro</h2>
     <p class="subtitle" data-ar="إدارة المشاريع والمصاريف والعمالة بالصوت" data-en="Voice-powered construction & engineering accounting">إدارة المشاريع والمصاريف والعمالة بالصوت</p>
     <input id="emailInput" type="email" placeholder="Email / البريد الإلكتروني" />
@@ -75,7 +97,6 @@
     </div>
     <button onclick="checkSubscription()" class="btn-primary" data-ar="تحديث حالة الاشتراك" data-en="Refresh Subscription Status">تحديث حالة الاشتراك</button>
   </section>
-
   <section id="appScreen" class="container hidden">
     <div class="card no-print" style="margin-top:8px;">
       <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px;">
@@ -290,10 +311,7 @@
       document.getElementById('confirmCard').classList.remove('hidden');
     }
 
-    function cancelConfirm() {
-      pendingAction = null;
-      document.getElementById('confirmCard').classList.add('hidden');
-    }
+    function cancelConfirm() { pendingAction = null; document.getElementById('confirmCard').classList.add('hidden'); }
 
     async function confirmSave() {
       if (!pendingAction) return;
@@ -317,8 +335,7 @@
         dbErr = r.error;
       } else if (p.action === 'add_labor') {
         if (!projectId) { alert(currentLang === 'ar' ? 'أنشئ مشروعاً أولاً!' : 'Create a project first!'); return; }
-        const rate = p.daily_rate || p.amount || 0;
-        const days = p.days_worked || 1;
+        const rate = p.daily_rate || p.amount || 0, days = p.days_worked || 1;
         const r = await sb.from('labor').insert({ user_id: currentUser.id, project_id: projectId, work_date: today, worker_name: p.worker_name || 'Worker', role: p.role || 'Labor', daily_rate: rate, days_worked: days, total_cost: rate * days });
         dbErr = r.error;
       } else if (p.action === 'add_payment') {
@@ -339,4 +356,4 @@
       loadDashboard();
     }
 
-
+    async function editRow(tbl, id, oldAmt, oldDesc) {
