@@ -24,7 +24,7 @@
     button { cursor: pointer; border: none; font-family: inherit; transition: 0.15s; }
     .btn-lang { background: #1e293b; color: #fff; border: 1px solid #334155; padding: 6px 12px; border-radius: 8px; font-size: 12px; }
     .btn-logout { background: #dc2626; color: #fff; padding: 6px 12px; border-radius: 8px; font-size: 12px; }
-    .card { background: #fff; border-radius: 16px; padding: 24px; box-shadow: 0 4px 14px rgba(0,0,0,0.06); border: 1px solid #e2e8f0; margin: 24px auto; }
+    .card { background: #fff; border-radius: 16px; padding: 20px; box-shadow: 0 4px 14px rgba(0,0,0,0.06); border: 1px solid #e2e8f0; margin: 16px auto; }
     .auth-box { max-width: 420px; margin-top: 48px; }
     .title { font-size: 20px; font-weight: 700; text-align: center; margin-bottom: 6px; }
     .subtitle { font-size: 13px; color: #64748b; text-align: center; margin-bottom: 20px; }
@@ -32,8 +32,8 @@
     input:focus, select:focus { outline: 2px solid #f59e0b; border-color: transparent; }
     .btn-primary { width: 100%; background: #0f172a; color: #fff; font-weight: 600; padding: 12px; border-radius: 10px; font-size: 14px; margin-bottom: 10px; }
     .btn-amber { width: 100%; background: #f59e0b; color: #0f172a; font-weight: 700; padding: 12px; border-radius: 10px; font-size: 14px; }
-    .container { max-width: 760px; margin: 0 auto; padding: 16px; }
-    .mic-wrap { display: flex; flex-direction: column; align-items: center; margin: 18px 0; }
+    .container { max-width: 780px; margin: 0 auto; padding: 14px; }
+    .mic-wrap { display: flex; flex-direction: column; align-items: center; margin: 16px 0; }
     .mic-btn { width: 68px; height: 68px; border-radius: 50%; background: #f59e0b; color: #0f172a; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 16px rgba(245,158,11,0.4); }
     .mic-btn.recording { background: #ef4444; color: #fff; animation: pulse 1.4s infinite; }
     @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(239,68,68,0.7); } 70% { box-shadow: 0 0 0 18px rgba(239,68,68,0); } 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0); } }
@@ -44,25 +44,29 @@
     .details-box { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; font-size: 13px; margin: 10px 0; line-height: 1.6; }
     .btn-save { flex: 1; background: #059669; color: #fff; font-weight: 700; padding: 10px; border-radius: 8px; font-size: 13px; }
     .btn-cancel { flex: 1; background: #e2e8f0; color: #1e293b; font-weight: 700; padding: 10px; border-radius: 8px; font-size: 13px; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 20px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 18px; }
     @media (min-width: 640px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
     .kpi { background: #fff; padding: 14px; border-radius: 12px; border: 1px solid #e2e8f0; }
     .kpi-label { font-size: 12px; color: #64748b; }
     .kpi-val { font-size: 20px; font-weight: 700; margin-top: 4px; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 12px; }
-    th, td { padding: 10px 8px; border-bottom: 1px solid #e2e8f0; text-align: start; }
+    th, td { padding: 10px 6px; border-bottom: 1px solid #e2e8f0; text-align: start; }
     th { background: #f8fafc; color: #475569; font-weight: 600; }
     .green { color: #059669; font-weight: 700; }
     .red { color: #e11d48; font-weight: 700; }
-    @media print { .no-print { display: none !important; } body { background: #fff; } .card { box-shadow: none; border: none; } }
+    .act-btn { padding: 4px 8px; border-radius: 6px; font-size: 12px; margin-inline-end: 4px; }
+    .act-edit { background: #e0f2fe; color: #0369a1; }
+    .act-del { background: #fee2e2; color: #b91c1c; }
+    .todo-item { display: flex; align-items: center; justify-content: space-between; padding: 10px; border: 1px solid #e2e8f0; border-radius: 10px; margin-top: 8px; font-size: 13px; background: #f8fafc; }
+    .todo-badge { background: #fef3c7; color: #b45309; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; }
+    @media print { .no-print { display: none !important; } html, body { height: auto !important; min-height: 0 !important; background: #fff !important; } .card { box-shadow: none !important; border: none !important; margin: 0 !important; padding: 10px 0 !important; } }
   </style>
 </head>
 <body>
   <script>
     const SUPABASE_URL = ["https://lljlyjpolzbzdnpaotbd", "supabase", "co"].join(".");
-     const SUPABASE_KEY = "sb_publishable_LyVzxfzCP4oEp-JvMpEK0w_e-6iMD5z";
-
-    const WHISH_PHONE = "+961 XX XXX XXX";
+    const SUPABASE_KEY = "sb_publishable_LyVzxfzCP4oEp-JvMpEK0w_e-6iMD5z";
+    const WHISH_PHONE = "+961 70 434 714";
   </script>
 
   <header class="no-print">
@@ -73,7 +77,7 @@
     </div>
   </header>
 
-  <main id="authScreen" class="card auth-box">
+  <main id="authScreen" class="card auth-box no-print">
     <h2 class="title" data-ar="تسجيل الدخول إلى BuildLedger Pro" data-en="Sign In to BuildLedger Pro">تسجيل الدخول إلى BuildLedger Pro</h2>
     <p class="subtitle" data-ar="إدارة المشاريع والمصاريف والعمالة بالصوت" data-en="Voice-powered construction & engineering accounting">إدارة المشاريع والمصاريف والعمالة بالصوت</p>
     <input id="emailInput" type="email" placeholder="Email / البريد الإلكتروني" />
@@ -83,7 +87,7 @@
     <p id="authMsg" style="font-size:12px; text-align:center; color:#dc2626; margin-top:10px;"></p>
   </main>
 
-  <section id="lockScreen" class="card auth-box hidden" style="text-align:center; border-color:#fcd34d;">
+  <section id="lockScreen" class="card auth-box hidden no-print" style="text-align:center; border-color:#fcd34d;">
     <div style="width:48px; height:48px; background:#fef3c7; color:#d97706; border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 12px; font-size:22px; font-weight:bold;">!</div>
     <h2 class="title" data-ar="الاشتراك غير مفعل أو منتهي الصلاحية" data-en="Subscription Inactive or Expired">الاشتراك غير مفعل أو منتهي الصلاحية</h2>
     <p class="subtitle" data-ar="لتفعيل حسابك، يرجى تحويل قيمة الاشتراك عبر Whish Money أو OMT وإرسال إيصال التحويل مع بريدك الإلكتروني:" data-en="To activate your account, send your subscription via Whish Money or OMT and share the receipt with your email:">لتفعيل حسابك، يرجى تحويل قيمة الاشتراك عبر Whish Money أو OMT وإرسال إيصال التحويل مع بريدك الإلكتروني:</p>
@@ -93,11 +97,12 @@
     </div>
     <button onclick="checkSubscription()" class="btn-primary" data-ar="تحديث حالة الاشتراك" data-en="Refresh Subscription Status">تحديث حالة الاشتراك</button>
   </section>
+
   <section id="appScreen" class="container hidden">
-    <div class="card no-print" style="margin-top:10px;">
+    <div class="card no-print" style="margin-top:8px;">
       <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px;">
         <span style="font-weight:700; font-size:15px;" data-ar="المساعد المحاسبي الصوتي" data-en="Voice Accounting Assistant">المساعد المحاسبي الصوتي</span>
-        <select id="activeProjectSelect" style="width:auto; margin-bottom:0; padding:6px 10px; font-size:13px;"></select>
+        <select id="activeProjectSelect" onchange="renderFilteredView()" style="width:auto; margin-bottom:0; padding:6px 10px; font-size:13px;"></select>
       </div>
 
       <div class="mic-wrap">
@@ -107,11 +112,11 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v4m-4 0h8" />
           </svg>
         </button>
-        <p id="micStatus" style="font-size:12px; color:#64748b; margin-top:10px; text-align:center;" data-ar="اضغط للتحدث (مثال: أضف مصروف إسمنت 250 دولار لمشروع فيلا جبيل)" data-en="Tap to speak (e.g., Add $250 cement expense for Byblos Villa)">اضغط للتحدث (مثال: أضف مصروف إسمنت 250 دولار لمشروع فيلا جبيل)</p>
+        <p id="micStatus" style="font-size:12px; color:#64748b; margin-top:10px; text-align:center;" data-ar="اضغط للتحدث أو اسأل عن حسابات المشروع" data-en="Tap to speak or ask about your project balances">اضغط للتحدث أو اسأل عن حسابات المشروع</p>
       </div>
 
       <div class="row-flex">
-        <input id="textCommand" type="text" placeholder="أو اكتب الأمر هنا... / Or type command..." />
+        <input id="textCommand" type="text" placeholder="أو اكتب الأمر / السؤال هنا..." />
         <button onclick="sendTextCommand()" class="btn-primary" data-ar="إرسال" data-en="Send">إرسال</button>
       </div>
 
@@ -119,11 +124,19 @@
         <p id="transcriptText" style="font-size:12px; color:#64748b;"></p>
         <p id="aiReplyText" style="font-size:14px; font-weight:700; margin-top:4px;"></p>
         <div id="parsedDetails" class="details-box"></div>
-        <div class="row-flex">
+        <div class="row-flex" id="confirmBtns">
           <button onclick="confirmSave()" class="btn-save" data-ar="تأكيد وحفظ" data-en="Confirm & Save">تأكيد وحفظ</button>
           <button onclick="cancelConfirm()" class="btn-cancel" data-ar="إلغاء" data-en="Cancel">إلغاء</button>
         </div>
       </div>
+    </div>
+
+    <div id="projectBanner" style="background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:12px 16px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center;">
+      <div>
+        <div id="bannerTitle" style="font-weight:700; font-size:16px; color:#0f172a;">كل المشاريع</div>
+        <div id="bannerClient" style="font-size:12px; color:#64748b;"></div>
+      </div>
+      <div id="bannerDate" style="font-size:12px; color:#64748b;"></div>
     </div>
 
     <div class="kpi-grid">
@@ -138,29 +151,30 @@
         <h3 style="font-size:16px; font-weight:700;" data-ar="سجل العمليات المالية" data-en="Financial Ledger">سجل العمليات المالية</h3>
         <button onclick="window.print()" class="no-print btn-primary" style="width:auto; padding:8px 14px; font-size:12px; margin-bottom:0;" data-ar="تصدير تقرير PDF" data-en="Export PDF Report">تصدير تقرير PDF</button>
       </div>
-      <table>
-        <thead>
-          <tr>
-            <th data-ar="التاريخ" data-en="Date">التاريخ</th>
-            <th data-ar="النوع" data-en="Type">النوع</th>
-            <th data-ar="التفاصيل" data-en="Details">التفاصيل</th>
-            <th data-ar="المبلغ" data-en="Amount">المبلغ</th>
-          </tr>
-        </thead>
-        <tbody id="ledgerBody"></tbody>
-      </table>
+      <div id="ledgerContainer"></div>
+    </div>
+
+    <div class="card no-print">
+      <h3 style="font-size:15px; font-weight:700; margin-bottom:8px;" data-ar="قائمة التطويرات القادمة (To-Do List)" data-en="Upcoming Features (To-Do List)">قائمة التطويرات القادمة (To-Do List)</h3>
+      <div class="todo-item">
+        <span data-ar="📞 اجتماع مباشر مع العميل عبر واتساب + تسجيل صوتي وتدوين ملاحظات تلقائي" data-en="📞 Live WhatsApp Client Meeting + Voice Recording & Auto-Notes">📞 اجتماع مباشر مع العميل عبر واتساب + تسجيل صوتي وتدوين ملاحظات تلقائي</span>
+        <span class="todo-badge" data-ar="قريباً" data-en="Planned">قريباً</span>
+      </div>
+      <div class="todo-item">
+        <span data-ar="💱 تحويل تلقائي لسعر صرف الليرة اللبنانية (LBP / USD)" data-en="💱 Automatic LBP / USD Exchange Rate Conversion">💱 تحويل تلقائي لسعر صرف الليرة اللبنانية (LBP / USD)</span>
+        <span class="todo-badge" data-ar="قريباً" data-en="Planned">قريباً</span>
+      </div>
+      <div class="todo-item">
+        <span data-ar="🔊 قراءة صوتية للردود (Text-to-Speech)" data-en="🔊 Spoken AI Audio Replies (Text-to-Speech)">🔊 قراءة صوتية للردود (Text-to-Speech)</span>
+        <span class="todo-badge" data-ar="قريباً" data-en="Planned">قريباً</span>
+      </div>
     </div>
   </section>
 
   <script>
-    let sb = null;
-    let currentLang = 'ar';
-    let currentUser = null;
-    let projectsList = [];
-    let pendingAction = null;
-    let mediaRecorder = null;
-    let audioChunks = [];
-    let isRecording = false;
+    let sb = null, currentLang = 'ar', currentUser = null, pendingAction = null;
+    let allProjects = [], allExpenses = [], allLabor = [], allPayments = [];
+    let mediaRecorder = null, audioChunks = [], isRecording = false;
 
     document.getElementById('whishDisplay').innerText = "Whish / OMT: " + WHISH_PHONE;
 
@@ -171,16 +185,15 @@
       }
     }
     window.addEventListener('sb-ready', initSupabase);
-    setTimeout(initSupabase, 1000);
+    setTimeout(initSupabase, 800);
 
     function toggleLang() {
       currentLang = currentLang === 'ar' ? 'en' : 'ar';
       document.documentElement.lang = currentLang;
       document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
       document.getElementById('langBtn').innerText = currentLang === 'ar' ? 'English' : 'عربي';
-      document.querySelectorAll('[data-ar]').forEach(el => {
-        el.innerText = el.getAttribute('data-' + currentLang);
-      });
+      document.querySelectorAll('[data-ar]').forEach(el => { el.innerText = el.getAttribute('data-' + currentLang); });
+      if (allProjects.length) renderFilteredView();
     }
 
     async function handleAuth(mode) {
@@ -189,23 +202,14 @@
       const password = document.getElementById('passInput').value.trim();
       const msg = document.getElementById('authMsg');
       msg.innerText = "...";
-
       const { error } = mode === 'login'
         ? await sb.auth.signInWithPassword({ email, password })
         : await sb.auth.signUp({ email, password });
-
       if (error) { msg.innerText = error.message; return; }
-      if (mode === 'signup') {
-        msg.style.color = "#059669";
-        msg.innerText = currentLang === 'ar' ? "تم إنشاء الحساب! تحقق من بريدك أو انتظر التفعيل..." : "Account created! Checking access...";
-      }
       initSession();
     }
 
-    async function logout() {
-      if (sb) await sb.auth.signOut();
-      location.reload();
-    }
+    async function logout() { if (sb) await sb.auth.signOut(); location.reload(); }
 
     async function initSession() {
       const { data: { session } } = await sb.auth.getSession();
@@ -216,52 +220,38 @@
       checkSubscription();
     }
 
-       async function checkSubscription() {
-      const { data, error } = await sb.from('subscriptions').select('*').eq('user_id', currentUser.id).maybeSingle();
-      if (error) {
-        document.getElementById('whishDisplay').innerText = "DB Error: " + error.message;
-      }
-
+    async function checkSubscription() {
+      const { data } = await sb.from('subscriptions').select('*').eq('user_id', currentUser.id).maybeSingle();
       if (data && data.status && data.status.toLowerCase() === 'active' && (!data.expiry_date || new Date(data.expiry_date) >= new Date())) {
         document.getElementById('lockScreen').classList.add('hidden');
         document.getElementById('appScreen').classList.remove('hidden');
         loadDashboard();
       } else {
         document.getElementById('userEmailDisplay').innerText = currentUser.email;
-        if (!data && !error) document.getElementById('whishDisplay').innerText = "No row found for UID: " + currentUser.id;
         document.getElementById('lockScreen').classList.remove('hidden');
         document.getElementById('appScreen').classList.add('hidden');
       }
     }
 
-    
-
     async function toggleRecording() {
-      const btn = document.getElementById('micBtn');
-      const status = document.getElementById('micStatus');
-
+      const btn = document.getElementById('micBtn'), status = document.getElementById('micStatus');
       if (!isRecording) {
         try {
           const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
           mediaRecorder = new MediaRecorder(stream);
           audioChunks = [];
           mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
-          mediaRecorder.onstop = async () => {
-            const blob = new Blob(audioChunks, { type: 'audio/webm' });
-            await processVoiceOrText(blob, null);
-          };
+          mediaRecorder.onstop = async () => { await processVoiceOrText(new Blob(audioChunks, { type: 'audio/webm' }), null); };
           mediaRecorder.start();
           isRecording = true;
           btn.classList.add('recording');
           status.innerText = currentLang === 'ar' ? "جاري التسجيل... اضغط للإيقاف" : "Recording... Tap to stop";
-        } catch (err) {
-          alert("Microphone permission required / يرجى السماح باستخدام الميكروفون");
-        }
+        } catch (err) { alert("يرجى السماح باستخدام الميكروفون من إعدادات المتصفح / Allow microphone in browser settings"); }
       } else {
         mediaRecorder.stop();
         isRecording = false;
         btn.classList.remove('recording');
-        status.innerText = currentLang === 'ar' ? "جاري التحليل بالذكاء الاصطناعي..." : "Processing with AI...";
+        status.innerText = currentLang === 'ar' ? "جاري التحليل..." : "Processing...";
       }
     }
 
@@ -273,11 +263,21 @@
       document.getElementById('textCommand').value = "";
     }
 
+    function buildContextSummary() {
+      return allProjects.map(p => {
+        const exp = allExpenses.filter(x => x.project_id === p.id).reduce((s, x) => s + Number(x.amount || 0), 0);
+        const lab = allLabor.filter(x => x.project_id === p.id).reduce((s, x) => s + Number(x.total_cost || 0), 0);
+        const pay = allPayments.filter(x => x.project_id === p.id).reduce((s, x) => s + Number(x.amount || 0), 0);
+        return `Project: ${p.project_name} (Client: ${p.client_name || '-'}), Contract: $${p.contract_value}, Paid: $${pay}, Expenses: $${exp}, Labor: $${lab}, Remaining Due: $${Number(p.contract_value || 0) - pay}`;
+      }).join('\n') || 'No projects recorded yet.';
+    }
+
     async function processVoiceOrText(audioBlob, textStr) {
       const formData = new FormData();
       if (audioBlob) formData.append('audio', audioBlob, 'voice.webm');
       if (textStr) formData.append('text', textStr);
       formData.append('language', currentLang);
+      formData.append('context', buildContextSummary());
 
       const { data: { session } } = await sb.auth.getSession();
       const res = await fetch(`${SUPABASE_URL}/functions/v1/voice-assistant`, {
@@ -285,122 +285,19 @@
         headers: { Authorization: `Bearer ${session.access_token}`, apikey: SUPABASE_KEY },
         body: formData
       });
-
       const data = await res.json();
-      document.getElementById('micStatus').innerText = currentLang === 'ar' ? "اضغط للتحدث" : "Tap to speak";
-
+      document.getElementById('micStatus').innerText = currentLang === 'ar' ? "اضغط للتحدث أو اسأل عن حسابات المشروع" : "Tap to speak or ask about your project balances";
       if (data.error) { alert(data.error); return; }
 
       pendingAction = data.result;
       document.getElementById('transcriptText').innerText = `"${data.transcript}"`;
       document.getElementById('aiReplyText').innerText = data.result.reply;
-      document.getElementById('parsedDetails').innerHTML = `
-        <div><b>Action:</b> ${data.result.action}</div>
-        <div><b>Project:</b> ${data.result.project_name || document.getElementById('activeProjectSelect').selectedOptions[0]?.text || 'Default'}</div>
-        <div><b>Amount:</b> ${data.result.amount || 0} ${data.result.currency || 'USD'}</div>
-        <div><b>Details:</b> ${data.result.description || data.result.worker_name || '-'}</div>
-      `;
-      document.getElementById('confirmCard').classList.remove('hidden');
-    }
 
-    function cancelConfirm() {
-      pendingAction = null;
-      document.getElementById('confirmCard').classList.add('hidden');
-    }
-
-    async function confirmSave() {
-      if (!pendingAction) return;
-      const p = pendingAction;
-      const today = new Date().toISOString().split('T').at(0);
-      let projectId = document.getElementById('activeProjectSelect').value || null;
-
-      if (p.project_name) {
-        const match = projectsList.find(pr => pr.project_name.toLowerCase().includes(p.project_name.toLowerCase()));
-        if (match) projectId = match.id;
-      }
-
-      if (p.action === 'create_project') {
-        await sb.from('projects').insert({
-          user_id: currentUser.id,
-          project_name: p.project_name || p.description || 'New Project',
-          client_name: p.client_name || '',
-          currency: p.currency || 'USD',
-          contract_value: p.amount || 0
-        });
-      } else if (p.action === 'add_expense') {
-        await sb.from('expenses').insert({
-          user_id: currentUser.id,
-          project_id: projectId,
-          expense_date: today,
-          category: p.category || 'General',
-          description: p.description || '',
-          amount: p.amount || 0
-        });
-      } else if (p.action === 'add_labor') {
-        const rate = p.daily_rate || p.amount || 0;
-        const days = p.days_worked || 1;
-        await sb.from('labor').insert({
-          user_id: currentUser.id,
-          project_id: projectId,
-          work_date: today,
-          worker_name: p.worker_name || 'Worker',
-          role: p.role || 'Labor',
-          daily_rate: rate,
-          days_worked: days,
-          total_cost: rate * days
-        });
-      } else if (p.action === 'add_payment') {
-        await sb.from('client_payments').insert({
-          user_id: currentUser.id,
-          project_id: projectId,
-          payment_date: today,
-          amount: p.amount || 0,
-          notes: p.description || ''
-        });
-      }
-
-      cancelConfirm();
-      loadDashboard();
-    }
-
-    async function loadDashboard() {
-      const resP = await sb.from('projects').select('*').order('created_at', { ascending: false });
-      const resE = await sb.from('expenses').select('*').order('created_at', { ascending: false });
-      const resL = await sb.from('labor').select('*').order('created_at', { ascending: false });
-      const resC = await sb.from('client_payments').select('*').order('created_at', { ascending: false });
-
-      projectsList = resP.data || new Array();
-      const expenses = resE.data || new Array();
-      const labor = resL.data || new Array();
-      const payments = resC.data || new Array();
-
-      const sel = document.getElementById('activeProjectSelect');
-      sel.innerHTML = projectsList.length
-        ? projectsList.map(p => `<option value="${p.id}">${p.project_name}</option>`).join('')
-        : `<option value="">-- No Projects Yet --</option>`;
-
-      const sum = (arr, key) => arr.reduce((acc, item) => acc + Number(item[key] || 0), 0);
-      const totalContract = sum(projectsList, 'contract_value');
-      const totalPayments = sum(payments, 'amount');
-      const totalExpenses = sum(expenses, 'amount');
-      const totalLabor = sum(labor, 'total_cost');
-      const totalCosts = totalExpenses + totalLabor;
-
-      document.getElementById('kpiContract').innerText = `$${totalContract.toLocaleString()}`;
-      document.getElementById('kpiPayments').innerText = `$${totalPayments.toLocaleString()}`;
-      document.getElementById('kpiCosts').innerText = `$${totalCosts.toLocaleString()}`;
-      document.getElementById('kpiNet').innerText = `$${(totalPayments - totalCosts).toLocaleString()}`;
-
-      const rows = new Array().concat(
-        payments.map(x => ({ date: x.payment_date, type: 'دفعة عميل / Payment', desc: x.notes || '-', amt: `+$${x.amount}`, cls: 'green' })),
-        expenses.map(x => ({ date: x.expense_date, type: `مصروف / ${x.category}`, desc: x.description || '-', amt: `-$${x.amount}`, cls: 'red' })),
-        labor.map(x => ({ date: x.work_date, type: `عمالة / ${x.worker_name}`, desc: `${x.role} (${x.days_worked}d)`, amt: `-$${x.total_cost}`, cls: 'red' }))
-      );
-
-      document.getElementById('ledgerBody').innerHTML = rows.map(r =>
-        `<tr><td>${r.date || '-'}</td><td><b>${r.type}</b></td><td>${r.desc}</td><td class="${r.cls}">${r.amt}</td></tr>`
-      ).join('');
-    }
-  </script>
-</body>
-</html>
+      if (data.result.action === 'query' || data.result.action === 'unknown') {
+        document.getElementById('parsedDetails').classList.add('hidden');
+        document.getElementById('confirmBtns').classList.add('hidden');
+      } else {
+        document.getElementById('parsedDetails').classList.remove('hidden');
+        document.getElementById('confirmBtns').classList.remove('hidden');
+        document.getElementById('parsedDetails').innerHTML = `
+          <div><b>Action:</b> ${data.result.action}</div>
