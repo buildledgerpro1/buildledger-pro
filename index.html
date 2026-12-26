@@ -216,20 +216,24 @@
       checkSubscription();
     }
 
-    async function checkSubscription() {
-      const { data } = await sb.from('subscriptions').select('*').eq('user_id', currentUser.id).single();
-      const today = new Date().toISOString().split('T')[0];
+       async function checkSubscription() {
+      const { data, error } = await sb.from('subscriptions').select('*').eq('user_id', currentUser.id).maybeSingle();
+      if (error) {
+        document.getElementById('whishDisplay').innerText = "DB Error: " + error.message;
+      }
 
-      if (data && data.status === 'active' && (!data.expiry_date || new Date(data.expiry_date) >= new Date())) {
-
+      if (data && data.status && data.status.toLowerCase() === 'active' && (!data.expiry_date || new Date(data.expiry_date) >= new Date())) {
         document.getElementById('lockScreen').classList.add('hidden');
         document.getElementById('appScreen').classList.remove('hidden');
         loadDashboard();
       } else {
         document.getElementById('userEmailDisplay').innerText = currentUser.email;
+        if (!data && !error) document.getElementById('whishDisplay').innerText = "No row found for UID: " + currentUser.id;
         document.getElementById('lockScreen').classList.remove('hidden');
         document.getElementById('appScreen').classList.add('hidden');
       }
+    }
+
     }
 
     async function toggleRecording() {
