@@ -101,7 +101,12 @@
     <div class="card no-print" style="margin-top:8px;">
       <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px;">
         <span style="font-weight:700; font-size:15px;" data-ar="المساعد المحاسبي الصوتي" data-en="Voice Accounting Assistant">المساعد المحاسبي الصوتي</span>
-        <select id="activeProjectSelect" onchange="renderFilteredView()" style="width:auto; margin-bottom:0; padding:6px 10px; font-size:13px;"></select>
+               <div style="display:flex; gap:6px; align-items:center;">
+          <select id="activeProjectSelect" onchange="renderFilteredView()" style="width:auto; margin-bottom:0; padding:6px 10px; font-size:13px;"></select>
+          <button id="archProjBtn" onclick="archiveProject()" class="act-btn act-edit hidden" style="padding:7px 10px;" title="نقل إلى الأرشيف / Archive Project">📦</button>
+          <button onclick="toggleArchiveModal()" class="act-btn" style="background:#f1f5f9; border:1px solid #cbd5e1; padding:7px 10px;" title="الأرشيف / Archived Projects">🗂️</button>
+        </div>
+
       </div>
 
       <div class="mic-wrap">
@@ -151,6 +156,13 @@
         <button onclick="window.print()" class="no-print btn-primary" style="width:auto; padding:8px 14px; font-size:12px; margin-bottom:0;" data-ar="تصدير تقرير PDF" data-en="Export PDF Report">تصدير تقرير PDF</button>
       </div>
       <div id="ledgerContainer"></div>
+    </div>
+    <div id="archiveCard" class="card no-print hidden" style="border-color:#cbd5e1; background:#f8fafc;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h3 style="font-size:15px; font-weight:700;" data-ar="📦 أرشيف المشاريع (يمكنك الاسترجاع أو الحذف النهائي)" data-en="📦 Archived Projects (Restore or Delete Permanently)">📦 أرشيف المشاريع (يمكنك الاسترجاع أو الحذف النهائي)</h3>
+        <button onclick="toggleArchiveModal()" class="act-btn act-del">✕</button>
+      </div>
+      <div id="archiveList"></div>
     </div>
 
     <div class="card no-print">
@@ -365,6 +377,54 @@
       if (res.error) { alert(res.error.message); return; }
       loadDashboard();
     }
+    let archivedProjects = new Array();
+
+    function toggleArchiveModal() {
+      document.getElementById('archiveCard').classList.toggle('hidden');
+      renderArchiveList();
+    }
+
+    async function archiveProject() {
+      const selId = document.getElementById('activeProjectSelect').value;
+      if (!selId || selId === 'ALL') return;
+      const proj = allProjects.find(p => String(p.id) === String(selId));
+      const msg = currentLang === 'ar'
+        ? `نقل مشروع "${proj?.project_name}" إلى الأرشيف؟`
+        : `Move "${proj?.project_name}" to Archive?`;
+      if (!confirm(msg)) return;
+      const res = await sb.from('projects').update({ archived: true }).eq('id', selId);
+      if (res.error) { alert(res.error.message); return; }
+      loadDashboard();
+    }
+
+    async function restoreProject(id) {
+      await sb.from('projects').update({ archived: false }).eq('id', id);
+      loadDashboard();
+    }
+
+    async function permanentDeleteProject(id, name) {
+      const msg = currentLang === 'ar'
+        ? `حذف مشروع "${name}" وجميع مصاريفه ودفعاته نهائياً من كل مكان؟ لا يمكن التراجع!`
+        : `Permanently delete "${name}" and all its data everywhere? This cannot be undone!`;
+      if (!confirm(msg)) return;
+      await sb.from('expenses').delete().eq('project_id', id);
+      await sb.from('labor').delete().eq('project_id', id);
+      await sb.from('client_payments').delete().eq('project_id', id);
+      const res = await sb.from('projects').delete().eq('id', id);
+      if (res.error) { alert(res.error.message); return; }
+      loadDashboard();
+    }
+
+    function renderArchiveList() {
+      const box = document.getElementById('archiveList');
+      if (!archivedProjects.length) {
+        box.innerHTML = `<p style="font-size:12px; color:#64748b;">${currentLang === 'ar' ? 'الأرشيف فارغ حالياً' : 'No archived projects'}</p>`;
+        return;
+      }
+      box.innerHTML = archivedProjects.map(p =>
+        `<div class="todo-item"><span><b>${p.project_name}</b> ($${Number(p.contract_value || 0).toLocaleString()})</span><div><button class="act-btn act-edit" onclick="restoreProject('${p.id}')">${currentLang === 'ar' ? 'استرجاع ↩' : 'Restore ↩'}</button><button class="act-btn act-del" onclick="permanentDeleteProject('${p.id}','${String(p.project_name).replace(/'/g, '')}')">${currentLang === 'ar' ? 'حذف نهائي 🗑️' : 'Delete Forever 🗑️'}</button></div></div>`
+      ).join('');
+    }
 
     async function loadDashboard() {
       const rP = await sb.from('projects').select('*').order('created_at', { ascending: false });
@@ -374,7 +434,9 @@
 
       if (rP.error) { alert("Load Projects Error: " + rP.error.message); return; }
 
-      allProjects = rP.data || new Array();
+      const rawProjs = rP.data || new Array();
+      allProjects = rawProjs.filter(p => !p.archived);
+      archivedProjects = rawProjs.filter(p => p.archived);
       allExpenses = rE.data || new Array();
       allLabor = rL.data || new Array();
       allPayments = rC.data || new Array();
@@ -387,15 +449,19 @@
       else if (allProjects.length) sel.value = allProjects.at(0).id;
 
       renderFilteredView();
+      if (!document.getElementById('archiveCard').classList.contains('hidden')) renderArchiveList();
     }
 
     function renderFilteredView() {
       const selId = document.getElementById('activeProjectSelect').value;
       const isAll = !selId || selId === 'ALL';
+      document.getElementById('archProjBtn').classList.toggle('hidden', isAll);
+
+      const activeIds = new Set(allProjects.map(p => String(p.id)));
       const projects = isAll ? allProjects : allProjects.filter(p => String(p.id) === String(selId));
-      const expenses = isAll ? allExpenses : allExpenses.filter(x => String(x.project_id) === String(selId));
-      const labor = isAll ? allLabor : allLabor.filter(x => String(x.project_id) === String(selId));
-      const payments = isAll ? allPayments : allPayments.filter(x => String(x.project_id) === String(selId));
+      const expenses = isAll ? allExpenses.filter(x => activeIds.has(String(x.project_id))) : allExpenses.filter(x => String(x.project_id) === String(selId));
+      const labor = isAll ? allLabor.filter(x => activeIds.has(String(x.project_id))) : allLabor.filter(x => String(x.project_id) === String(selId));
+      const payments = isAll ? allPayments.filter(x => activeIds.has(String(x.project_id))) : allPayments.filter(x => String(x.project_id) === String(selId));
 
       const ap = projects.at(0);
       document.getElementById('bannerTitle').innerText = isAll ? (currentLang === 'ar' ? 'تقرير جميع المشاريع' : 'All Projects Summary') : (ap?.project_name || '');
@@ -434,3 +500,4 @@
 </body>
 </html>
 
+ 
