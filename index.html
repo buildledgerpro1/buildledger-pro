@@ -103,6 +103,61 @@
         </button>
         <p id="micStatus" style="font-size:12px; color:#64748b; margin-top:10px; text-align:center;" data-ar="اضغط للتحدث أو اسأل عن حسابات المشروع" data-en="Tap to speak or ask about your project balances">اضغط للتحدث أو اسأل عن حسابات المشروع</p>
       </div>
+      <div class="row-flex">
+        <input id="textCommand" type="text" placeholder="أو اكتب الأمر / السؤال هنا..." />
+        <button onclick="sendTextCommand()" class="btn-primary" data-ar="إرسال" data-en="Send">إرسال</button>
+      </div>
+
+      <div id="confirmCard" class="confirm-box hidden">
+        <p id="transcriptText" style="font-size:12px; color:#64748b;"></p>
+        <p id="aiReplyText" style="font-size:14px; font-weight:700; margin-top:4px;"></p>
+        <div id="parsedDetails" class="details-box"></div>
+        <div class="row-flex" id="confirmBtns">
+          <button onclick="confirmSave()" class="btn-save" data-ar="تأكيد وحفظ" data-en="Confirm & Save">تأكيد وحفظ</button>
+          <button onclick="cancelConfirm()" class="btn-cancel" data-ar="إلغاء" data-en="Cancel">إلغاء</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="projectBanner" style="background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:12px 16px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center;">
+      <div>
+        <div id="bannerTitle" style="font-weight:700; font-size:16px; color:#0f172a;">كل المشاريع</div>
+        <div id="bannerClient" style="font-size:12px; color:#64748b;"></div>
+      </div>
+      <div id="bannerDate" style="font-size:12px; color:#64748b;"></div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi"><p class="kpi-label" data-ar="قيمة العقود" data-en="Contract Value">قيمة العقود</p><p id="kpiContract" class="kpi-val">$0</p></div>
+      <div class="kpi"><p class="kpi-label" data-ar="الدفعات المقبوضة" data-en="Client Payments">الدفعات المقبوضة</p><p id="kpiPayments" class="kpi-val green">$0</p></div>
+      <div class="kpi"><p class="kpi-label" data-ar="إجمالي المصاريف والعمالة" data-en="Expenses & Labor">إجمالي المصاريف والعمالة</p><p id="kpiCosts" class="kpi-val red">$0</p></div>
+      <div class="kpi"><p class="kpi-label" data-ar="صافي الرصيد" data-en="Net Balance">صافي الرصيد</p><p id="kpiNet" class="kpi-val" style="color:#d97706;">$0</p></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; align-items:center; justify-content:space-between;">
+        <h3 style="font-size:16px; font-weight:700;" data-ar="سجل العمليات المالية" data-en="Financial Ledger">سجل العمليات المالية</h3>
+        <button onclick="window.print()" class="no-print btn-primary" style="width:auto; padding:8px 14px; font-size:12px; margin-bottom:0;" data-ar="تصدير تقرير PDF" data-en="Export PDF Report">تصدير تقرير PDF</button>
+      </div>
+      <div id="ledgerContainer"></div>
+    </div>
+
+    <div class="card no-print">
+      <h3 style="font-size:15px; font-weight:700; margin-bottom:8px;" data-ar="قائمة التطويرات القادمة (To-Do List)" data-en="Upcoming Features (To-Do List)">قائمة التطويرات القادمة (To-Do List)</h3>
+      <div class="todo-item">
+        <span data-ar="📞 اجتماع مباشر مع العميل عبر واتساب + تسجيل صوتي وتدوين ملاحظات تلقائي" data-en="📞 Live WhatsApp Client Meeting + Voice Recording & Auto-Notes">📞 اجتماع مباشر مع العميل عبر واتساب + تسجيل صوتي وتدوين ملاحظات تلقائي</span>
+        <span class="todo-badge" data-ar="قريباً" data-en="Planned">قريباً</span>
+      </div>
+      <div class="todo-item">
+        <span data-ar="💱 تحويل تلقائي لسعر صرف الليرة اللبنانية (LBP / USD)" data-en="💱 Automatic LBP / USD Exchange Rate Conversion">💱 تحويل تلقائي لسعر صرف الليرة اللبنانية (LBP / USD)</span>
+        <span class="todo-badge" data-ar="قريباً" data-en="Planned">قريباً</span>
+      </div>
+      <div class="todo-item">
+        <span data-ar="🔊 قراءة صوتية للردود (Text-to-Speech)" data-en="🔊 Spoken AI Audio Replies (Text-to-Speech)">🔊 قراءة صوتية للردود (Text-to-Speech)</span>
+        <span class="todo-badge" data-ar="قريباً" data-en="Planned">قريباً</span>
+      </div>
+    </div>
+  </section>
 
       <div class="row-flex">
         <input id="textCommand" type="text" placeholder="أو اكتب الأمر / السؤال هنا..." />
