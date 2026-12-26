@@ -120,7 +120,8 @@
       <h3 style="font-size:16px; font-weight:700; margin-bottom:12px;" data-ar="➕ إضافة مشروع جديد" data-en="➕ Add New Project">➕ إضافة مشروع جديد</h3>
       <input id="npName" type="text" data-ph-ar="اسم المشروع (مثال: فيلا جبيل)" data-ph-en="Project Name (e.g., Byblos Villa)" placeholder="اسم المشروع (مثال: فيلا جبيل)" />
       <input id="npClient" type="text" data-ph-ar="اسم العميل" data-ph-en="Client Name" placeholder="اسم العميل" />
-      <input id="npPhone" type="tel" data-ph-ar="رقم واتساب العميل (+961...)" data-ph-en="Client WhatsApp (+961...)" placeholder="رقم واتساب العميل (+961...)" />
+          <input id="npLocation" type="text" data-ph-ar="موقع المشروع (مثال: جبيل، الأشرفية)" data-ph-en="Project Location (e.g., Byblos, Achrafieh)" placeholder="موقع المشروع (مثال: جبيل، الأشرفية)" />
+  <input id="npPhone" type="tel" data-ph-ar="رقم واتساب العميل (+961...)" data-ph-en="Client WhatsApp (+961...)" placeholder="رقم واتساب العميل (+961...)" />
       <input id="npValue" type="number" data-ph-ar="قيمة العقد ($)" data-ph-en="Contract Value ($)" placeholder="قيمة العقد ($)" />
       <div class="row-flex">
         <button onclick="createProjectManual()" class="btn-save" data-ar="حفظ المشروع" data-en="Save Project">حفظ المشروع</button>
@@ -350,15 +351,32 @@
       await processVoiceOrText(null, txt);
       document.getElementById('textCommand').value = "";
     }
-
     function buildContextSummary() {
-      return allProjects.map(p => {
-        const exp = allExpenses.filter(x => x.project_id === p.id).reduce((s, x) => s + Number(x.amount || 0), 0);
-        const lab = allLabor.filter(x => x.project_id === p.id).reduce((s, x) => s + Number(x.total_cost || 0), 0);
-        const pay = allPayments.filter(x => x.project_id === p.id).reduce((s, x) => s + Number(x.amount || 0), 0);
-        return `Project: ${p.project_name} (Client: ${p.client_name || '-'}), Contract: $${p.contract_value}, Paid: $${pay}, Expenses: $${exp}, Labor: $${lab}, Remaining Due: $${Number(p.contract_value || 0) - pay}`;
-      }).join('\n') || 'No projects recorded yet.';
+      const selId = document.getElementById('activeProjectSelect').value;
+      const isAll = !selId || selId === 'ALL';
+      const targetProjects = isAll ? allProjects : allProjects.filter(p => String(p.id) === String(selId));
+
+      const header = isAll
+        ? "SCOPE: ALL ACTIVE PROJECTS COMBINED."
+        : "SCOPE: CURRENTLY SELECTED PROJECT ONLY (Ignore other projects unless user explicitly names them).";
+
+      const details = targetProjects.map(p => {
+        const pExp = allExpenses.filter(x => String(x.project_id) === String(p.id));
+        const pLab = allLabor.filter(x => String(x.project_id) === String(p.id));
+        const pPay = allPayments.filter(x => String(x.project_id) === String(p.id));
+        const expSum = pExp.reduce((s, x) => s + Number(x.amount || 0), 0);
+        const labSum = pLab.reduce((s, x) => s + Number(x.total_cost || 0), 0);
+        const paySum = pPay.reduce((s, x) => s + Number(x.amount || 0), 0);
+        const totalCosts = expSum + labSum;
+        const netBal = paySum - totalCosts;
+        const remContract = Number(p.contract_value || 0) - paySum;
+        const createdDate = p.created_at ? String(p.created_at).split('T').at(0) : '-';
+        return `Project Name: "${p.project_name}" | Client: "${p.client_name || '-'}" | Location: "${p.location || '-'}" | Start Date: ${createdDate} | Contract Value: $${p.contract_value} | Client Payments Received: $${paySum} | Expenses: $${expSum} | Labor: $${labSum} | Total Costs: $${totalCosts} | Net Balance (Paid minus Costs): $${netBal} | Remaining Unpaid Contract: $${remContract}`;
+      }).join('\n') || 'No active projects.';
+
+      return `${header}\n${details}`;
     }
+
 
     async function processVoiceOrText(audioBlob, textStr) {
       const formData = new FormData();
@@ -534,7 +552,12 @@
 
       const ap = projects.at(0);
       document.getElementById('bannerTitle').innerText = isAll ? (currentLang === 'ar' ? 'تقرير جميع المشاريع' : 'All Projects Summary') : (ap?.project_name || '');
-      document.getElementById('bannerClient').innerText = (!isAll && ap?.client_name) ? ((currentLang === 'ar' ? 'العميل: ' : 'Client: ') + ap.client_name) : '';
+           const locTxt = ap?.location ? ` | 📍 ${ap.location}` : '';
+      const dateTxt = ap?.created_at ? ` | 📅 ${String(ap.created_at).split('T').at(0)}` : '';
+      document.getElementById('bannerClient').innerText = (!isAll && ap)
+        ? `${currentLang === 'ar' ? 'العميل: ' : 'Client: '}${ap.client_name || '-'}${locTxt}${dateTxt}`
+        : '';
+
       document.getElementById('bannerDate').innerText = new Date().toISOString().split('T').at(0);
 
       const rate = getRate();
