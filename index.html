@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>BuildLedger Pro | المحاسبة الهندسية الذكية</title>
+  <script>
+    (function() {
+      const s1 = document.createElement('script');
+      s1.src = ['https://cdn', 'tailwindcss', 'com'].join('.');
+      document.head.appendChild(s1);
+
+      const s2 = document.createElement('script');
+      s2.src = ['https://cdn', 'jsdelivr', 'net/npm/@supabase/supabase-js@2'].join('.');
+      s2.onload = () => window.dispatchEvent(new Event('sb-ready'));
+      document.head.appendChild(s2);
+    })();
+  </script>
+  <style>
+    body { font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif; background: #f8fafc; }
+    @media print { .no-print { display: none !important; } body { background: #fff; } }
+    .pulse-ring { animation: pulse 1.5s infinite; }
+    @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); } 70% { box-shadow: 0 0 0 18px rgba(239, 68, 68, 0); } 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); } }
+  </style>
+</head>
+<body class="text-slate-800 min-h-screen">
+
+  <script>
+    // ============================================================
+    // 1. CONFIGURATION: PASTE YOUR SUPABASE KEY BELOW
+    // ============================================================
+    const SUPABASE_URL = ["https://lljlyjpolzbzdnpaotbd", "supabase", "co"].join(".");
+    const SUPABASE_KEY = "PASTE_YOUR_SUPABASE_KEY_HERE";
+    const WHISH_PHONE = "+961 XX XXX XXX";
+    // ============================================================
+  </script>
+
+  <!-- TOP NAVBAR -->
+  <header class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between shadow no-print">
+    <div class="flex items-center gap-2">
+      <span class="bg-amber-500 text-slate-950 font-bold px-2 py-1 rounded text-sm">BL</span>
+      <h1 class="font-bold text-lg">BuildLedger Pro</h1>
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="toggleLang()" id="langBtn" class="bg-slate-800 hover:bg-slate-700 text-xs px-3 py-1.5 rounded border border-slate-700">English</button>
+      <button onclick="logout()" id="logoutBtn" class="hidden bg-red-600/80 hover:bg-red-600 text-xs px-3 py-1.5 rounded" data-ar="خروج" data-en="Logout">خروج</button>
+    </div>
+  </header>
+
+  <!-- AUTH SCREEN -->
+  <main id="authScreen" class="max-w-md mx-auto mt-10 p-6 bg-white rounded-2xl shadow-md border border-slate-100">
+    <h2 class="text-xl font-bold text-center mb-1" data-ar="تسجيل الدخول إلى BuildLedger Pro" data-en="Sign In to BuildLedger Pro">تسجيل الدخول إلى BuildLedger Pro</h2>
+    <p class="text-xs text-slate-500 text-center mb-6" data-ar="إدارة المشاريع والمصاريف والعمالة بالصوت" data-en="Voice-powered construction & engineering accounting">إدارة المشاريع والمصاريف والعمالة بالصوت</p>
+    <div class="space-y-3">
+      <input id="emailInput" type="email" placeholder="Email / البريد الإلكتروني" class="w-full border rounded-xl px-3 py-2.5 text-sm focus:outline-amber-500" />
+      <input id="passInput" type="password" placeholder="Password / كلمة المرور" class="w-full border rounded-xl px-3 py-2.5 text-sm focus:outline-amber-500" />
+      <button onclick="handleAuth('login')" class="w-full bg-slate-900 text-white font-semibold py-2.5 rounded-xl hover:bg-slate-800" data-ar="دخول" data-en="Sign In">دخول</button>
+      <button onclick="handleAuth('signup')" class="w-full bg-amber-500 text-slate-950 font-semibold py-2.5 rounded-xl hover:bg-amber-400" data-ar="إنشاء حساب جديد" data-en="Create New Account">إنشاء حساب جديد</button>
+      <p id="authMsg" class="text-xs text-center text-red-600 mt-2"></p>
+    </div>
+  </main>
+
+  <!-- SUBSCRIPTION LOCK SCREEN -->
+  <section id="lockScreen" class="hidden max-w-md mx-auto mt-10 p-6 bg-white rounded-2xl shadow-md border border-amber-200 text-center">
+    <div class="w-12 h-12 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mx-auto mb-3 text-xl font-bold">!</div>
+    <h2 class="text-lg font-bold mb-2" data-ar="الاشتراك غير مفعل أو منتهي الصلاحية" data-en="Subscription Inactive or Expired">الاشتراك غير مفعل أو منتهي الصلاحية</h2>
+    <p class="text-sm text-slate-600 mb-4" data-ar="لتفعيل حسابك، يرجى تحويل قيمة الاشتراك عبر Whish Money أو OMT وإرسال إيصال التحويل مع بريدك الإلكتروني:" data-en="To activate your account, please send your subscription payment via Whish Money or OMT and share the receipt with your email:">لتفعيل حسابك، يرجى تحويل قيمة الاشتراك عبر Whish Money أو OMT وإرسال إيصال التحويل مع بريدك الإلكتروني:</p>
+    <div class="bg-slate-50 p-3 rounded-xl border text-sm font-semibold mb-4">
+      <p id="userEmailDisplay" class="text-slate-800"></p>
+      <p class="text-amber-600 mt-1" id="whishDisplay"></p>
+    </div>
+    <button onclick="checkSubscription()" class="w-full bg-slate-900 text-white py-2.5 rounded-xl text-sm font-semibold" data-ar="تحديث حالة الاشتراك" data-en="Refresh Subscription Status">تحديث حالة الاشتراك</button>
+  </section>
+
+  <!-- MAIN APP DASHBOARD -->
+  <section id="appScreen" class="hidden max-w-3xl mx-auto p-4 pb-24 space-y-5">
+
+    <!-- VOICE & TEXT ASSISTANT CARD -->
+    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 no-print">
+      <div class="flex items-center justify-between mb-3">
+        <span class="text-sm font-bold text-slate-700" data-ar="المساعد المحاسبي الصوتي" data-en="Voice Accounting Assistant">المساعد المحاسبي الصوتي</span>
+        <select id="activeProjectSelect" class="border rounded-lg px-2.5 py-1 text-xs bg-slate-50 font-semibold"></select>
+      </div>
+
+      <div class="flex flex-col items-center my-4">
+        <button id="micBtn" onclick="toggleRecording()" class="w-16 h-16 rounded-full bg-amber-500 hover:bg-amber-400 text-slate-950 flex items-center justify-center shadow-lg transition">
+          <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v4m-4 0h8" />
+          </svg>
+        </button>
+        <p id="micStatus" class="text-xs text-slate-500 mt-2" data-ar="اضغط للتحدث (مثال: أضف مصروف إسمنت 250 دولار لمشروع فيلا جبيل)" data-en="Tap to speak (e.g., Add $250 cement expense for Byblos Villa)">اضغط للتحدث (مثال: أضف مصروف إسمنت 250 دولار لمشروع فيلا جبيل)</p>
+      </div>
+
+      <!-- TEXT FALLBACK INPUT -->
+      <div class="flex gap-2 mt-3">
+        <input id="textCommand" type="text" placeholder="أو اكتب الأمر هنا... / Or type command..." class="flex-1 border rounded-xl px-3 py-2 text-sm focus:outline-amber-500" />
+        <button onclick="sendTextCommand()" class="bg-slate-900 text-white px-4 py-2 rounded-xl text-sm font-semibold" data-ar="إرسال" data-en="Send">إرسال</button>
+      </div>
+
+      <!-- CONFIRMATION CARD BEFORE SAVING -->
+      <div id="confirmCard" class="hidden mt-4 p-4 bg-amber-50 border border-amber-300 rounded-xl space-y-2">
+        <p class="text-xs text-slate-500" id="transcriptText"></p>
+        <p class="text-sm font-bold text-slate-900" id="aiReplyText"></p>
+        <div id="parsedDetails" class="text-xs bg-white p-2.5 rounded-lg border space-y-1"></div>
+        <div class="flex gap-2 pt-2">
+          <button onclick="confirmSave()" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white py-2 rounded-lg text-xs font-bold" data-ar="تأكيد وحفظ" data-en="Confirm & Save">تأكيد وحفظ</button>
+          <button onclick="cancelConfirm()" class="flex-1 bg-slate-200 hover:bg-slate-300 text-slate-800 py-2 rounded-lg text-xs font-bold" data-ar="إلغاء" data-en="Cancel">إلغاء</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUMMARY KPIS -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="bg-white p-3.5 rounded-xl border shadow-sm">
+        <p class="text-xs text-slate-500" data-ar="قيمة العقود" data-en="Contract Value">قيمة العقود</p>
+        <p id="kpiContract" class="text-lg font-bold text-slate-900 mt-1">$0</p>
+      </div>
+      <div class="bg-white p-3.5 rounded-xl border shadow-sm">
+        <p class="text-xs text-slate-500" data-ar="الدفعات المقبوضة" data-en="Client Payments">الدفعات المقبوضة</p>
+        <p id="kpiPayments" class="text-lg font-bold text-emerald-600 mt-1">$0</p>
+      </div>
+      <div class="bg-white p-3.5 rounded-xl border shadow-sm">
+        <p class="text-xs text-slate-500" data-ar="إجمالي المصاريف والعمالة" data-en="Expenses & Labor">إجمالي المصاريف والعمالة</p>
+        <p id="kpiCosts" class="text-lg font-bold text-rose-600 mt-1">$0</p>
+      </div>
+      <div class="bg-white p-3.5 rounded-xl border shadow-sm">
+        <p class="text-xs text-slate-500" data-ar="صافي الرصيد" data-en="Net Balance">صافي الرصيد</p>
+        <p id="kpiNet" class="text-lg font-bold text-amber-600 mt-1">$0</p>
+      </div>
+    </div>
+
+    <!-- LEDGER & PDF EXPORT -->
+    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-bold text-base" data-ar="سجل العمليات المالية" data-en="Financial Ledger">سجل العمليات المالية</h3>
+        <button onclick="window.print()" class="no-print bg-slate-900 text-white text-xs px-3 py-1.5 rounded-lg font-semibold" data-ar="تصدير تقرير PDF" data-en="Export PDF Report">تصدير تقرير PDF</button>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-right">
+          <thead class="bg-slate-100 text-slate-600">
+            <tr>
+              <th class="p-2" data-ar="التاريخ" data-en="Date">التاريخ</th>
+              <th class="p-2" data-ar="النوع" data-en="Type">النوع</th>
+              <th class="p-2" data-ar="التفاصيل" data-en="Details">التفاصيل</th>
