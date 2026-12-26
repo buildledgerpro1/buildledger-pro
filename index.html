@@ -220,7 +220,8 @@
       const { data } = await sb.from('subscriptions').select('*').eq('user_id', currentUser.id).single();
       const today = new Date().toISOString().split('T')[0];
 
-      if (data && data.status === 'active' && (!data.expiry_date || data.expiry_date >= today)) {
+      if (data && data.status === 'active' && (!data.expiry_date || new Date(data.expiry_date) >= new Date())) {
+
         document.getElementById('lockScreen').classList.add('hidden');
         document.getElementById('appScreen').classList.remove('hidden');
         loadDashboard();
