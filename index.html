@@ -123,58 +123,10 @@
       <div id="confirmCard" class="confirm-box hidden">
         <p id="transcriptText" style="font-size:12px; color:#64748b;"></p>
         <p id="aiReplyText" style="font-size:14px; font-weight:700; margin-top:4px;"></p>
-        <div id="parsedDetails" class="details-box"></div>
-        <div class="row-flex" id="confirmBtns">
-          <button onclick="confirmSave()" class="btn-save" data-ar="تأكيد وحفظ" data-en="Confirm & Save">تأكيد وحفظ</button>
-          <button onclick="cancelConfirm()" class="btn-cancel" data-ar="إلغاء" data-en="Cancel">إلغاء</button>
-        </div>
-      </div>
-    </div>
-
-    <div id="projectBanner" style="background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:12px 16px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center;">
-      <div>
-        <div id="bannerTitle" style="font-weight:700; font-size:16px; color:#0f172a;">كل المشاريع</div>
-        <div id="bannerClient" style="font-size:12px; color:#64748b;"></div>
-      </div>
-      <div id="bannerDate" style="font-size:12px; color:#64748b;"></div>
-    </div>
-
-    <div class="kpi-grid">
-      <div class="kpi"><p class="kpi-label" data-ar="قيمة العقود" data-en="Contract Value">قيمة العقود</p><p id="kpiContract" class="kpi-val">$0</p></div>
-      <div class="kpi"><p class="kpi-label" data-ar="الدفعات المقبوضة" data-en="Client Payments">الدفعات المقبوضة</p><p id="kpiPayments" class="kpi-val green">$0</p></div>
-      <div class="kpi"><p class="kpi-label" data-ar="إجمالي المصاريف والعمالة" data-en="Expenses & Labor">إجمالي المصاريف والعمالة</p><p id="kpiCosts" class="kpi-val red">$0</p></div>
-      <div class="kpi"><p class="kpi-label" data-ar="صافي الرصيد" data-en="Net Balance">صافي الرصيد</p><p id="kpiNet" class="kpi-val" style="color:#d97706;">$0</p></div>
-    </div>
-
-    <div class="card">
-      <div style="display:flex; align-items:center; justify-content:space-between;">
-        <h3 style="font-size:16px; font-weight:700;" data-ar="سجل العمليات المالية" data-en="Financial Ledger">سجل العمليات المالية</h3>
-        <button onclick="window.print()" class="no-print btn-primary" style="width:auto; padding:8px 14px; font-size:12px; margin-bottom:0;" data-ar="تصدير تقرير PDF" data-en="Export PDF Report">تصدير تقرير PDF</button>
-      </div>
-      <div id="ledgerContainer"></div>
-    </div>
-
-    <div class="card no-print">
-      <h3 style="font-size:15px; font-weight:700; margin-bottom:8px;" data-ar="قائمة التطويرات القادمة (To-Do List)" data-en="Upcoming Features (To-Do List)">قائمة التطويرات القادمة (To-Do List)</h3>
-      <div class="todo-item">
-        <span data-ar="📞 اجتماع مباشر مع العميل عبر واتساب + تسجيل صوتي وتدوين ملاحظات تلقائي" data-en="📞 Live WhatsApp Client Meeting + Voice Recording & Auto-Notes">📞 اجتماع مباشر مع العميل عبر واتساب + تسجيل صوتي وتدوين ملاحظات تلقائي</span>
-        <span class="todo-badge" data-ar="قريباً" data-en="Planned">قريباً</span>
-      </div>
-      <div class="todo-item">
-        <span data-ar="💱 تحويل تلقائي لسعر صرف الليرة اللبنانية (LBP / USD)" data-en="💱 Automatic LBP / USD Exchange Rate Conversion">💱 تحويل تلقائي لسعر صرف الليرة اللبنانية (LBP / USD)</span>
-        <span class="todo-badge" data-ar="قريباً" data-en="Planned">قريباً</span>
-      </div>
-      <div class="todo-item">
-        <span data-ar="🔊 قراءة صوتية للردود (Text-to-Speech)" data-en="🔊 Spoken AI Audio Replies (Text-to-Speech)">🔊 قراءة صوتية للردود (Text-to-Speech)</span>
-        <span class="todo-badge" data-ar="قريباً" data-en="Planned">قريباً</span>
-      </div>
-    </div>
-  </section>
-
   <script>
     let sb = null, currentLang = 'ar', currentUser = null, pendingAction = null;
-    let allProjects = [], allExpenses = [], allLabor = [], allPayments = [];
-    let mediaRecorder = null, audioChunks = [], isRecording = false;
+    let allProjects = new Array(), allExpenses = new Array(), allLabor = new Array(), allPayments = new Array();
+    let mediaRecorder = null, audioChunks = new Array(), isRecording = false;
 
     document.getElementById('whishDisplay').innerText = "Whish / OMT: " + WHISH_PHONE;
 
@@ -202,17 +154,18 @@
       const password = document.getElementById('passInput').value.trim();
       const msg = document.getElementById('authMsg');
       msg.innerText = "...";
-      const { error } = mode === 'login'
+      const res = mode === 'login'
         ? await sb.auth.signInWithPassword({ email, password })
         : await sb.auth.signUp({ email, password });
-      if (error) { msg.innerText = error.message; return; }
+      if (res.error) { msg.innerText = res.error.message; return; }
       initSession();
     }
 
     async function logout() { if (sb) await sb.auth.signOut(); location.reload(); }
 
     async function initSession() {
-      const { data: { session } } = await sb.auth.getSession();
+      const res = await sb.auth.getSession();
+      const session = res.data.session;
       if (!session) return;
       currentUser = session.user;
       document.getElementById('authScreen').classList.add('hidden');
@@ -221,7 +174,8 @@
     }
 
     async function checkSubscription() {
-      const { data } = await sb.from('subscriptions').select('*').eq('user_id', currentUser.id).maybeSingle();
+      const res = await sb.from('subscriptions').select('*').eq('user_id', currentUser.id).maybeSingle();
+      const data = res.data;
       if (data && data.status && data.status.toLowerCase() === 'active' && (!data.expiry_date || new Date(data.expiry_date) >= new Date())) {
         document.getElementById('lockScreen').classList.add('hidden');
         document.getElementById('appScreen').classList.remove('hidden');
@@ -239,7 +193,7 @@
         try {
           const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
           mediaRecorder = new MediaRecorder(stream);
-          audioChunks = [];
+          audioChunks = new Array();
           mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
           mediaRecorder.onstop = async () => { await processVoiceOrText(new Blob(audioChunks, { type: 'audio/webm' }), null); };
           mediaRecorder.start();
@@ -279,7 +233,8 @@
       formData.append('language', currentLang);
       formData.append('context', buildContextSummary());
 
-      const { data: { session } } = await sb.auth.getSession();
+      const sessRes = await sb.auth.getSession();
+      const session = sessRes.data.session;
       const res = await fetch(`${SUPABASE_URL}/functions/v1/voice-assistant`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${session.access_token}`, apikey: SUPABASE_KEY },
@@ -299,5 +254,60 @@
       } else {
         document.getElementById('parsedDetails').classList.remove('hidden');
         document.getElementById('confirmBtns').classList.remove('hidden');
-        document.getElementById('parsedDetails').innerHTML = `
-          <div><b>Action:</b> ${data.result.action}</div>
+        const selEl = document.getElementById('activeProjectSelect');
+        const selLabel = selEl.options.item(selEl.selectedIndex)?.text || 'Default';
+        document.getElementById('parsedDetails').innerHTML =
+          `<div><b>Action:</b> ${data.result.action}</div>` +
+          `<div><b>Project:</b> ${data.result.project_name || selLabel}</div>` +
+          `<div><b>Amount:</b> ${data.result.amount || 0} ${data.result.currency || 'USD'}</div>` +
+          `<div><b>Details:</b> ${data.result.description || data.result.worker_name || '-'}</div>`;
+      }
+      document.getElementById('confirmCard').classList.remove('hidden');
+    }
+
+    function cancelConfirm() { pendingAction = null; document.getElementById('confirmCard').classList.add('hidden'); }
+
+    async function confirmSave() {
+      if (!pendingAction) return;
+      const p = pendingAction;
+      const today = new Date().toISOString().split('T').at(0);
+      const selVal = document.getElementById('activeProjectSelect').value;
+      let projectId = (selVal && selVal !== 'ALL') ? selVal : (allProjects.at(0)?.id || null);
+
+      if (p.project_name) {
+        const match = allProjects.find(pr => pr.project_name.toLowerCase().includes(p.project_name.toLowerCase()));
+        if (match) projectId = match.id;
+      }
+
+      let dbErr = null;
+      if (p.action === 'create_project') {
+        const r = await sb.from('projects').insert({ user_id: currentUser.id, project_name: p.project_name || p.description || 'New Project', client_name: p.client_name || '', currency: p.currency || 'USD', contract_value: p.amount || 0 });
+        dbErr = r.error;
+      } else if (p.action === 'add_expense') {
+        if (!projectId) { alert(currentLang === 'ar' ? 'أنشئ مشروعاً أولاً!' : 'Create a project first!'); return; }
+        const r = await sb.from('expenses').insert({ user_id: currentUser.id, project_id: projectId, expense_date: today, category: p.category || 'General', description: p.description || '', amount: p.amount || 0 });
+        dbErr = r.error;
+      } else if (p.action === 'add_labor') {
+        if (!projectId) { alert(currentLang === 'ar' ? 'أنشئ مشروعاً أولاً!' : 'Create a project first!'); return; }
+        const rate = p.daily_rate || p.amount || 0, days = p.days_worked || 1;
+        const r = await sb.from('labor').insert({ user_id: currentUser.id, project_id: projectId, work_date: today, worker_name: p.worker_name || 'Worker', role: p.role || 'Labor', daily_rate: rate, days_worked: days, total_cost: rate * days });
+        dbErr = r.error;
+      } else if (p.action === 'add_payment') {
+        if (!projectId) { alert(currentLang === 'ar' ? 'أنشئ مشروعاً أولاً!' : 'Create a project first!'); return; }
+        const r = await sb.from('client_payments').insert({ user_id: currentUser.id, project_id: projectId, payment_date: today, amount: p.amount || 0, notes: p.description || '' });
+        dbErr = r.error;
+      }
+
+      if (dbErr) { alert("Save Error: " + dbErr.message); return; }
+      cancelConfirm();
+      await loadDashboard();
+    }
+
+    async function deleteRow(tbl, id) {
+      if (!confirm(currentLang === 'ar' ? 'حذف هذا السجل؟' : 'Delete this entry?')) return;
+      const res = await sb.from(tbl).delete().eq('id', id);
+      if (res.error) { alert(res.error.message); return; }
+      loadDashboard();
+    }
+
+    async function editRow(tbl, id, oldAmt, oldDesc) {
