@@ -526,7 +526,6 @@
       const isDeduct = r.operation === 'deduct' ||
         /خصم|اخصم|نقص|انقص|اطرح|رجع|مرتجع|deduct|subtract|minus|reduce|return|refund/.test(rawText);
 
-      let normalizedAction = r.action || 'confirm_action';
           let normalizedAction = 'query';
       if (r.intent === 'archive_project' || /ارشف|أرشف|archive/.test(rawText)) {
         normalizedAction = 'archive_project';
