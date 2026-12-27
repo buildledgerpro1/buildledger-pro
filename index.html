@@ -439,8 +439,7 @@
 
     async function processVoiceOrText(audioBlob, textStr) {
       const formData = new FormData();
-     async function processVoiceOrText(audioBlob, textStr) {
-      const formData = new FormData();
+
       if (audioBlob) formData.append('audio', audioBlob, 'voice.webm');
       if (textStr) formData.append('text', textStr);
       formData.append('lang', currentLang);
@@ -837,7 +836,6 @@ function cancelConfirm() { pendingAction = null; document.getElementById('confir
         `<table><thead><tr><th>${hDate}</th><th>${hType}</th><th>${hDesc}</th><th>${hAmt}</th><th class="no-print">${hAct}</th></tr></thead><tbody>${bodyHtml}</tbody></table>`;
     }
 
-}
   </script>
 </body>
 </html>
