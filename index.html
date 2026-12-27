@@ -584,6 +584,169 @@
         });
         dbErr = r.error;
       } else if (p.action === 'add_expense' || p.action === 'deduct_expense') {
+                if (!projectId) { alert(currentLang === 'ar' ? 'أنشئ مشروعاً أولاً!' : 'Create a project first!'); return; }
+        const defaultDesc = isDeduct ? (currentLang === 'ar' ? 'خصم / مرتجع مصروف' : 'Expense Deduction / Return') : (currentLang === 'ar' ? 'مصروف' : 'Expense');
+        const r = await sb.from('expenses').insert({
+          user_id: currentUser.id,
+          project_id: projectId,
+          expense_date: today,
+          category: p.category || 'General',
+          description: (p.description || defaultDesc) + lbpTag,
+          amount: signedUsd
+        });
+        dbErr = r.error;
+      } else if (p.action === 'add_labor') {
+        if (!projectId) { alert(currentLang === 'ar' ? 'أنشئ مشروعاً أولاً!' : 'Create a project first!'); return; }
+        const rate = p.currency === 'LBP' ? Number((Number(p.daily_rate || p.amount || 0) / getRate()).toFixed(2)) : Number(p.daily_rate || p.amount || 0);
+        const days = Number(p.days_worked || 1);
+        const r = await sb.from('labor').insert({
+          user_id: currentUser.id,
+          project_id: projectId,
+          work_date: today,
+          worker_name: p.worker_name || 'Worker',
+          role: (p.role || 'Labor') + lbpTag,
+          daily_rate: rate,
+          days_worked: days,
+          total_cost: Number((rate * days).toFixed(2))
+        });
+        dbErr = r.error;
+      }
+
+      if (dbErr) { alert("Save Error: " + dbErr.message); return; }
+      cancelConfirm();
+      await loadDashboard();
+    }
+
+    function exportZoomablePdf() { window.print(); }
+
+    async function archiveProject() {
+      const selId = document.getElementById('activeProjectSelect').value;
+      if (!selId || selId === 'ALL') return;
+      const proj = allProjects.find(p => String(p.id) === String(selId));
+      const msg = currentLang === 'ar' ? `نقل "${proj?.project_name}" إلى الأرشيف؟` : `Move "${proj?.project_name}" to Archive?`;
+      if (!confirm(msg)) return;
+      await sb.from('projects').update({ archived: true }).eq('id', selId);
+      loadDashboard();
+    }
+
+    async function restoreProject(id) { await sb.from('projects').update({ archived: false }).eq('id', id); loadDashboard(); }
+
+    async function permanentDeleteProject(id, name) {
+      const msg = currentLang === 'ar' ? `حذف "${name}" نهائياً من كل مكان؟` : `Permanently delete "${name}" everywhere?`;
+      if (!confirm(msg)) return;
+      await sb.from('expenses').delete().eq('project_id', id);
+      await sb.from('labor').delete().eq('project_id', id);
+      await sb.from('client_payments').delete().eq('project_id', id);
+      await sb.from('projects').delete().eq('id', id);
+      loadDashboard();
+    }
+
+    function renderArchiveList() {
+      const box = document.getElementById('archiveList');
+      if (!box) return;
+      if (!archivedProjects.length) {
+        box.innerHTML = `<p style="font-size:13px; color:#64748b;">${currentLang === 'ar' ? 'الأرشيف فارغ حالياً' : 'No archived projects'}</p>`;
+        return;
+      }
+      box.innerHTML = archivedProjects.map(p =>
+        `<div class="todo-item"><span><b>${p.project_name}</b> ($${Number(p.contract_value || 0).toLocaleString()})</span><div><button class="act-btn act-edit" onclick="restoreProject('${p.id}')">${currentLang === 'ar' ? 'استرجاع ↩' : 'Restore ↩'}</button><button class="act-btn act-del" onclick="permanentDeleteProject('${p.id}','${String(p.project_name).replace(/'/g, '')}')">${currentLang === 'ar' ? 'حذف نهائي 🗑️' : 'Delete Forever 🗑️'}</button></div></div>`
+      ).join('');
+    }
+
+    async function deleteRow(tbl, id) {
+      if (!confirm(currentLang === 'ar' ? 'حذف هذا السجل؟' : 'Delete this entry?')) return;
+      await sb.from(tbl).delete().eq('id', id);
+      loadDashboard();
+    }
+
+    async function editRow(tbl, id, oldAmt, oldDesc) {
+      const newAmt = prompt(currentLang === 'ar' ? 'المبلغ الجديد ($):' : 'New Amount ($):', oldAmt);
+      if (newAmt === null) return;
+      const newDesc = prompt(currentLang === 'ar' ? 'التفاصيل:' : 'Details:', oldDesc);
+      if (newDesc === null) return;
+      const payload = tbl === 'labor' ? { total_cost: Number(newAmt), role: newDesc } : (tbl === 'client_payments' ? { amount: Number(newAmt), notes: newDesc } : { amount: Number(newAmt), description: newDesc });
+      await sb.from(tbl).update(payload).eq('id', id);
+      loadDashboard();
+    }
+
+    async function loadDashboard() {
+      const rP = await sb.from('projects').select('*').order('created_at', { ascending: false });
+      const rE = await sb.from('expenses').select('*').order('created_at', { ascending: false });
+      const rL = await sb.from('labor').select('*').order('created_at', { ascending: false });
+      const rC = await sb.from('client_payments').select('*').order('created_at', { ascending: false });
+
+      const rawProjs = rP.data || new Array();
+      allProjects = rawProjs.filter(p => !p.archived);
+      archivedProjects = rawProjs.filter(p => p.archived);
+      allExpenses = rE.data || new Array();
+      allLabor = rL.data || new Array();
+      allPayments = rC.data || new Array();
+
+      const sel = document.getElementById('activeProjectSelect');
+      const prev = sel.value;
+      sel.innerHTML = `<option value="ALL">${currentLang === 'ar' ? 'كل المشاريع (الإجمالي)' : 'All Projects (Total)'}</option>` +
+        allProjects.map(p => `<option value="${p.id}">${p.project_name}</option>`).join('');
+      if (prev && (prev === 'ALL' || allProjects.some(p => String(p.id) === String(prev)))) sel.value = prev;
+      else if (allProjects.length) sel.value = allProjects.at(0).id;
+
+      renderFilteredView();
+    }
+
+    function renderFilteredView() {
+      const selId = document.getElementById('activeProjectSelect').value;
+      const isAll = !selId || selId === 'ALL';
+      document.getElementById('archProjBtn').classList.toggle('hidden', isAll);
+
+      const activeIds = new Set(allProjects.map(p => String(p.id)));
+      const projects = isAll ? allProjects : allProjects.filter(p => String(p.id) === String(selId));
+      const expenses = isAll ? allExpenses.filter(x => activeIds.has(String(x.project_id))) : allExpenses.filter(x => String(x.project_id) === String(selId));
+      const labor = isAll ? allLabor.filter(x => activeIds.has(String(x.project_id))) : allLabor.filter(x => String(x.project_id) === String(selId));
+      const payments = isAll ? allPayments.filter(x => activeIds.has(String(x.project_id))) : allPayments.filter(x => String(x.project_id) === String(selId));
+
+      const ap = projects.at(0);
+      document.getElementById('bannerTitle').innerText = isAll ? (currentLang === 'ar' ? 'تقرير جميع المشاريع' : 'All Projects Summary') : (ap?.project_name || '');
+      const locTxt = ap?.location ? ` | 📍 ${ap.location}` : '';
+      const dateTxt = ap?.created_at ? ` | 📅 ${String(ap.created_at).split('T').at(0)}` : '';
+      document.getElementById('bannerClient').innerText = (!isAll && ap)
+        ? `${currentLang === 'ar' ? 'العميل: ' : 'Client: '}${ap.client_name || '-'}${locTxt}${dateTxt}`
+        : '';
+
+      document.getElementById('bannerDate').innerText = new Date().toISOString().split('T').at(0);
+
+      const rate = getRate();
+      const sum = (arr, k) => arr.reduce((a, i) => a + Number(i[k] || 0), 0);
+      const cVal = sum(projects, 'contract_value'), pVal = sum(payments, 'amount'), costVal = sum(expenses, 'amount') + sum(labor, 'total_cost'), netVal = pVal - costVal;
+
+      document.getElementById('kpiContract').innerText = `$${cVal.toLocaleString()}`;
+      document.getElementById('kpiContractLbp').innerText = `${Math.round(cVal * rate).toLocaleString()} L.L.`;
+      document.getElementById('kpiPayments').innerText = `$${pVal.toLocaleString()}`;
+      document.getElementById('kpiPaymentsLbp').innerText = `${Math.round(pVal * rate).toLocaleString()} L.L.`;
+      document.getElementById('kpiCosts').innerText = `$${costVal.toLocaleString()}`;
+      document.getElementById('kpiCostsLbp').innerText = `${Math.round(costVal * rate).toLocaleString()} L.L.`;
+      document.getElementById('kpiNet').innerText = `$${netVal.toLocaleString()}`;
+      document.getElementById('kpiNetLbp').innerText = `${Math.round(netVal * rate).toLocaleString()} L.L.`;
+
+      const rows = new Array().concat(
+        payments.map(x => {
+          const n = Number(x.amount || 0);
+          return { tbl: 'client_payments', id: x.id, date: x.payment_date, type: currentLang === 'ar' ? 'دفعة عميل' : 'Payment', desc: x.notes || '-', rawAmt: n, amt: `${n >= 0 ? '+' : '-'}$${Math.abs(n).toLocaleString()}`, cls: n >= 0 ? 'green' : 'red' };
+        }),
+        expenses.map(x => {
+          const n = Number(x.amount || 0);
+          return { tbl: 'expenses', id: x.id, date: x.expense_date, type: `${currentLang === 'ar' ? 'مصروف' : 'Expense'} / ${x.category}`, desc: x.description || '-', rawAmt: n, amt: `${n >= 0 ? '-' : '+'}$${Math.abs(n).toLocaleString()}`, cls: n >= 0 ? 'red' : 'green' };
+        }),
+        labor.map(x => {
+          const n = Number(x.total_cost || 0);
+          return { tbl: 'labor', id: x.id, date: x.work_date, type: `${currentLang === 'ar' ? 'عمالة' : 'Labor'} / ${x.worker_name}`, desc: `${x.role} (${x.days_worked}d)`, rawAmt: n, amt: `-$${Math.abs(n).toLocaleString()}`, cls: 'red' };
+        })
+      );
+
+      const hDate = currentLang === 'ar' ? 'التاريخ' : 'Date', hType = currentLang === 'ar' ? 'النوع' : 'Type', hDesc = currentLang === 'ar' ? 'التفاصيل' : 'Details', hAmt = currentLang === 'ar' ? 'المبلغ' : 'Amount', hAct = currentLang === 'ar' ? 'إجراء' : 'Action';
+      const bodyHtml = rows.map(r =>
+        `<tr><td>${r.date || '-'}</td><td><b>${r.type}</b></td><td>${r.desc}</td><td class="${r.cls}">${r.amt}</td><td class="no-print"><button class="act-btn act-edit" onclick="editRow('${r.tbl}','${r.id}',${r.rawAmt},'${String(r.desc).replace(/'/g, '')}')">✎</button><button class="act-btn act-del" onclick="deleteRow('${r.tbl}','${r.id}')">🗑️</button></td></tr>`
+      ).join('');
+
+
   </script>
 </body>
 </html>
