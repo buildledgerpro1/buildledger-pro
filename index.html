@@ -439,11 +439,14 @@
 
     async function processVoiceOrText(audioBlob, textStr) {
       const formData = new FormData();
+     async function processVoiceOrText(audioBlob, textStr) {
+      const formData = new FormData();
       if (audioBlob) formData.append('audio', audioBlob, 'voice.webm');
       if (textStr) formData.append('text', textStr);
       formData.append('lang', currentLang);
       formData.append('language', currentLang);
-      formData.append('projects', JSON.stringify(allProjects.map(p => ({ id: p.id, name: p.project_name, contract_value: p.contract_value }))));
+      formData.append('projects', JSON.stringify(allProjects.map(p => ({ id: p.id, name: p.project_name, location: p.location, contract_value: p.contract_value }))));
+      formData.append('archived_projects', JSON.stringify(archivedProjects.map(p => ({ id: p.id, name: p.project_name }))));
       formData.append('context', buildContextSummary());
 
       const sessRes = await sb.auth.getSession();
@@ -455,22 +458,84 @@
       });
       const data = await res.json();
       document.getElementById('micStatus').innerText = currentLang === 'ar'
-        ? "اضغط للتحدث (يدعم الإضافة والخصم بالعربي والإنجليزي)"
-        : "Tap to speak (supports Add & Deduct in Arabic & English)";
+        ? "اضغط للتحدث (يدعم جميع أوامر لوحة التحكم بالعربي والإنجليزي)"
+        : "Tap to speak (supports all dashboard commands in Arabic & English)";
       if (data.error) { alert(data.error); return; }
 
       const r = data.result ? { ...data.result, transcript: data.transcript, audio_base64: data.audio_base64 } : data;
       const rawText = (r.transcript || textStr || "").toLowerCase();
+      const replyMsg = r.reply || r.reply_text || '';
 
+      document.getElementById('transcriptText').innerText = r.transcript ? `"${r.transcript}"` : '';
+      document.getElementById('aiReplyText').innerText = replyMsg;
+      playVoiceReply(r.audio_base64, replyMsg);
+
+      // 1. Switch Language by voice/text
+      if (r.intent === 'switch_lang' || /حول للانجليزي|حول للعربي|switch to english|switch to arabic/.test(rawText)) {
+        const desired = r.target_lang || (/english|انجليزي/.test(rawText) ? 'en' : 'ar');
+        if (desired !== currentLang) toggleLang();
+        document.getElementById('parsedDetails').classList.add('hidden');
+        document.getElementById('confirmBtns').classList.add('hidden');
+        document.getElementById('confirmCard').classList.remove('hidden');
+        return;
+      }
+
+      // 2. Update LBP Exchange Rate by voice/text
+      if (r.intent === 'set_rate' && Number(r.amount) > 1000) {
+        document.getElementById('lbpRateInput').value = Number(r.amount);
+        saveRate();
+        document.getElementById('parsedDetails').classList.add('hidden');
+        document.getElementById('confirmBtns').classList.add('hidden');
+        document.getElementById('confirmCard').classList.remove('hidden');
+        return;
+      }
+
+      // 3. Select / Switch Active Project by voice/text
+      if (r.intent === 'select_project') {
+        const sel = document.getElementById('activeProjectSelect');
+        if (r.project_name === 'ALL' || /كل المشاريع|all projects/.test(rawText)) {
+          sel.value = 'ALL';
+        } else if (r.project_name) {
+          const match = allProjects.find(pr => pr.project_name.toLowerCase().includes(r.project_name.toLowerCase()));
+          if (match) sel.value = match.id;
+        }
+        switchTab('dash');
+        renderFilteredView();
+        document.getElementById('parsedDetails').classList.add('hidden');
+        document.getElementById('confirmBtns').classList.add('hidden');
+        document.getElementById('confirmCard').classList.remove('hidden');
+        return;
+      }
+
+      // 4. Export PDF by voice/text
+      if (r.intent === 'export_pdf' || r.target === 'pdf' || /pdf|بي دي اف|تصدير|اطبع|طباعة|print|export/.test(rawText)) {
+        if (r.project_name && r.project_name !== 'ALL') {
+          const match = allProjects.find(pr => pr.project_name.toLowerCase().includes(r.project_name.toLowerCase()));
+          if (match) {
+            document.getElementById('activeProjectSelect').value = match.id;
+            renderFilteredView();
+          }
+        }
+        document.getElementById('parsedDetails').classList.add('hidden');
+        document.getElementById('confirmBtns').classList.add('hidden');
+        document.getElementById('confirmCard').classList.remove('hidden');
+        setTimeout(() => exportZoomablePdf(), 700);
+        return;
+      }
+
+      // 5. Financial & Project Actions (with Confirmation Box)
       const isDeduct = r.operation === 'deduct' ||
         /خصم|اخصم|نقص|انقص|اطرح|رجع|مرتجع|deduct|subtract|minus|reduce|return|refund/.test(rawText);
 
       let normalizedAction = r.action || 'confirm_action';
-      if (r.intent === 'query' || normalizedAction === 'query' || normalizedAction === 'unknown') {
+      if (r.intent === 'archive_project' || /ارشف|أرشف|archive/.test(rawText)) {
+        normalizedAction = 'archive_project';
+      } else if (r.intent === 'restore_project' || /استرجع|استرجاع|restore/.test(rawText)) {
+        normalizedAction = 'restore_project';
+      } else if (r.intent === 'create_project' || normalizedAction === 'create_project' || r.target === 'project' || /افتح مشروع|مشروع جديد|انشئ مشروع|create project|new project|open project/.test(rawText)) {
+        normalizedAction = 'create_project';
+      } else if (r.intent === 'query' || normalizedAction === 'query' || normalizedAction === 'unknown') {
         normalizedAction = 'query';
-      } else if (r.intent === 'export_pdf' || normalizedAction === 'export_pdf') {
-        exportZoomablePdf();
-        return;
       } else if (r.target === 'contract' || /عقد|contract/.test(rawText)) {
         normalizedAction = isDeduct ? 'deduct_contract' : 'add_contract';
       } else if (r.target === 'payment' || normalizedAction === 'add_payment' || /دفعة|قبض|payment/.test(rawText)) {
@@ -486,7 +551,7 @@
         action: normalizedAction,
         operation: isDeduct ? 'deduct' : 'add',
         description: r.description || r.item || '',
-        reply: r.reply || r.reply_text || ''
+        reply: replyMsg
       };
 
       const absAmount = Math.abs(Number(pendingAction.amount || 0));
@@ -495,10 +560,6 @@
       } else {
         pendingAction.usdAmount = absAmount;
       }
-
-      document.getElementById('transcriptText').innerText = r.transcript ? `"${r.transcript}"` : '';
-      document.getElementById('aiReplyText').innerText = pendingAction.reply;
-      playVoiceReply(r.audio_base64, pendingAction.reply);
 
       if (normalizedAction === 'query') {
         document.getElementById('parsedDetails').classList.add('hidden');
@@ -518,26 +579,31 @@
           add_expense: currentLang === 'ar' ? '➕ إضافة مصروف' : '➕ Add Expense',
           deduct_expense: currentLang === 'ar' ? '➖ خصم / مرتجع مصروف' : '➖ Deduct / Return Expense',
           add_labor: currentLang === 'ar' ? '➕ إضافة عمالة' : '➕ Add Labor',
-          create_project: currentLang === 'ar' ? '🆕 إنشاء مشروع جديد' : '🆕 Create New Project'
+          create_project: currentLang === 'ar' ? '🆕 إنشاء مشروع جديد' : '🆕 Create New Project',
+          archive_project: currentLang === 'ar' ? '📦 أرشفة المشروع' : '📦 Archive Project',
+          restore_project: currentLang === 'ar' ? '↩ استرجاع المشروع من الأرشيف' : '↩ Restore Project from Archive'
         };
 
         const lblAction = currentLang === 'ar' ? 'العملية:' : 'Action:';
         const lblProj = currentLang === 'ar' ? 'المشروع:' : 'Project:';
-        const lblAmt = currentLang === 'ar' ? 'المبلغ:' : 'Amount:';
+        const lblLoc = currentLang === 'ar' ? 'الموقع:' : 'Location:';
+        const lblAmt = currentLang === 'ar' ? 'المبلغ / قيمة العقد:' : 'Amount / Value:';
         const lblDet = currentLang === 'ar' ? 'التفاصيل:' : 'Details:';
         const amtColor = isDeduct ? '#e11d48' : '#059669';
-        const signPrefix = isDeduct ? '-' : '+';
+        const signPrefix = (normalizedAction === 'create_project' || normalizedAction === 'archive_project' || normalizedAction === 'restore_project') ? '' : (isDeduct ? '-' : '+');
+        const locRow = r.location ? `<div><b>${lblLoc}</b> 📍 ${r.location}</div>` : '';
+        const amtRow = absAmount > 0 ? `<div><b>${lblAmt}</b> <span style="color:${amtColor}; font-weight:800;">${signPrefix}${absAmount.toLocaleString()} ${r.currency || 'USD'}${convNote}</span></div>` : '';
 
         document.getElementById('parsedDetails').innerHTML =
           `<div><b>${lblAction}</b> <span style="color:${amtColor}; font-weight:800;">${actionLabels[normalizedAction] || normalizedAction}</span></div>` +
           `<div><b>${lblProj}</b> ${r.project_name || selLabel}</div>` +
-          `<div><b>${lblAmt}</b> <span style="color:${amtColor}; font-weight:800;">${signPrefix}${absAmount.toLocaleString()} ${r.currency || 'USD'}${convNote}</span></div>` +
-          `<div><b>${lblDet}</b> ${pendingAction.description || r.worker_name || '-'}</div>`;
+          locRow +
+          amtRow +
+          `<div><b>${lblDet}</b> ${pendingAction.description || r.client_name || r.worker_name || '-'}</div>`;
       }
       document.getElementById('confirmCard').classList.remove('hidden');
     }
 
-    function cancelConfirm() { pendingAction = null; document.getElementById('confirmCard').classList.add('hidden'); }
 
     async function confirmSave() {
       if (!pendingAction) return;
@@ -558,15 +624,33 @@
       const lbpTag = p.currency === 'LBP' ? ` (${Number(p.amount).toLocaleString()} L.L.)` : '';
       let dbErr = null;
 
-      if (p.action === 'create_project') {
+         if (p.action === 'create_project') {
         const r = await sb.from('projects').insert({
           user_id: currentUser.id,
           project_name: p.project_name || p.description || 'New Project',
           client_name: p.client_name || '',
+          location: p.location || '',
           currency: 'USD',
           contract_value: amtUsd
-        });
+        }).select().single();
         dbErr = r.error;
+        if (!dbErr && r.data) {
+          cancelConfirm();
+          await loadDashboard();
+          document.getElementById('activeProjectSelect').value = r.data.id;
+          renderFilteredView();
+          return;
+        }
+      } else if (p.action === 'archive_project') {
+        if (!projectId) { alert(currentLang === 'ar' ? 'اختر مشروعاً أولاً!' : 'Select a project first!'); return; }
+        const r = await sb.from('projects').update({ archived: true }).eq('id', projectId);
+        dbErr = r.error;
+      } else if (p.action === 'restore_project') {
+        const archMatch = archivedProjects.find(pr => p.project_name && pr.project_name.toLowerCase().includes(p.project_name.toLowerCase())) || archivedProjects.at(0);
+        if (!archMatch) { alert(currentLang === 'ar' ? 'لا يوجد مشروع مطابق في الأرشيف' : 'No matching project in Archive'); return; }
+        const r = await sb.from('projects').update({ archived: false }).eq('id', archMatch.id);
+        dbErr = r.error;
+
       } else if (p.action === 'add_contract' || p.action === 'deduct_contract') {
         if (!targetProj) { alert(currentLang === 'ar' ? 'اختر مشروعاً أولاً!' : 'Select a project first!'); return; }
         const updatedContract = Number(targetProj.contract_value || 0) + signedUsd;
