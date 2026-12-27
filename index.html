@@ -532,7 +532,9 @@
         normalizedAction = 'archive_project';
       } else if (r.intent === 'restore_project' || /استرجع|استرجاع|restore/.test(rawText)) {
         normalizedAction = 'restore_project';
-      } else if (r.intent === 'create_project' || normalizedAction === 'create_project' || r.target === 'project' || /افتح مشروع|مشروع جديد|انشئ مشروع|create project|new project|open project/.test(rawText)) {
+         } else if (r.intent === 'create_project' || normalizedAction === 'create_project' || r.target === 'project' ||
+        /افتح مشروع|مشروع جديد|انشئ مشروع|create project|new project|open project/.test(rawText)) {
+
         normalizedAction = 'create_project';
       } else if (r.intent === 'query' || normalizedAction === 'query' || normalizedAction === 'unknown') {
         normalizedAction = 'query';
@@ -602,7 +604,9 @@
           `<div><b>${lblDet}</b> ${pendingAction.description || r.client_name || r.worker_name || '-'}</div>`;
       }
       document.getElementById('confirmCard').classList.remove('hidden');
+       
     }
+function cancelConfirm() { pendingAction = null; document.getElementById('confirmCard').classList.add('hidden'); }
 
 
     async function confirmSave() {
