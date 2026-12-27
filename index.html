@@ -745,6 +745,9 @@
       const bodyHtml = rows.map(r =>
         `<tr><td>${r.date || '-'}</td><td><b>${r.type}</b></td><td>${r.desc}</td><td class="${r.cls}">${r.amt}</td><td class="no-print"><button class="act-btn act-edit" onclick="editRow('${r.tbl}','${r.id}',${r.rawAmt},'${String(r.desc).replace(/'/g, '')}')">✎</button><button class="act-btn act-del" onclick="deleteRow('${r.tbl}','${r.id}')">🗑️</button></td></tr>`
       ).join('');
+      document.getElementById('ledgerContainer').innerHTML =
+        `<table><thead><tr><th>${hDate}</th><th>${hType}</th><th>${hDesc}</th><th>${hAmt}</th><th class="no-print">${hAct}</th></tr></thead><tbody>${bodyHtml}</tbody></table>`;
+    }
 
 
   </script>
