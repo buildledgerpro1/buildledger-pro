@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f172a" />
   <title>BuildLedger Pro | المحاسبة الهندسية الذكية</title>
   <script>
@@ -22,50 +22,69 @@
     .badge { background: #f59e0b; color: #0f172a; font-weight: 800; padding: 4px 8px; border-radius: 6px; font-size: 13px; }
     .nav-btns { display: flex; gap: 6px; align-items: center; }
     button { cursor: pointer; border: none; font-family: inherit; transition: 0.15s; }
-    .btn-lang { background: #1e293b; color: #fff; border: 1px solid #334155; padding: 6px 10px; border-radius: 8px; font-size: 12px; }
-    .btn-logout { background: #dc2626; color: #fff; padding: 6px 10px; border-radius: 8px; font-size: 12px; }
+    .btn-lang { background: #1e293b; color: #fff; border: 1px solid #334155; padding: 7px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; }
+    .btn-logout { background: #dc2626; color: #fff; padding: 7px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; }
     .card { background: #fff; border-radius: 16px; padding: 18px; box-shadow: 0 4px 14px rgba(0,0,0,0.06); border: 1px solid #e2e8f0; margin: 14px auto; }
     .auth-box { max-width: 420px; margin-top: 48px; }
     .title { font-size: 20px; font-weight: 700; text-align: center; margin-bottom: 6px; }
     .subtitle { font-size: 13px; color: #64748b; text-align: center; margin-bottom: 20px; }
-    input, select { width: 100%; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px 12px; font-size: 14px; margin-bottom: 10px; font-family: inherit; }
+    input, select { width: 100%; border: 1px solid #cbd5e1; border-radius: 10px; padding: 11px 12px; font-size: 15px; margin-bottom: 10px; font-family: inherit; }
     input:focus, select:focus { outline: 2px solid #f59e0b; border-color: transparent; }
-    .btn-primary { width: 100%; background: #0f172a; color: #fff; font-weight: 600; padding: 11px; border-radius: 10px; font-size: 14px; margin-bottom: 8px; }
-    .btn-amber { width: 100%; background: #f59e0b; color: #0f172a; font-weight: 700; padding: 11px; border-radius: 10px; font-size: 14px; }
-    .container { max-width: 820px; margin: 0 auto; padding: 12px; }
+    .btn-primary { width: 100%; background: #0f172a; color: #fff; font-weight: 600; padding: 12px; border-radius: 10px; font-size: 15px; margin-bottom: 8px; }
+    .btn-amber { width: 100%; background: #f59e0b; color: #0f172a; font-weight: 700; padding: 12px; border-radius: 10px; font-size: 15px; }
+    .container { max-width: 860px; margin: 0 auto; padding: 12px; }
     .tab-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; }
-    .tab-btn { background: #fff; border: 1px solid #cbd5e1; color: #334155; padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+    .tab-btn { background: #fff; border: 1px solid #cbd5e1; color: #334155; padding: 9px 14px; border-radius: 10px; font-size: 14px; font-weight: 700; white-space: nowrap; }
     .tab-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; }
-    .rate-bar { background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; font-size: 12px; }
-    .rate-bar input { width: 105px; margin-bottom: 0; padding: 4px 8px; font-size: 13px; font-weight: 700; text-align: center; }
+    .rate-bar { background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; font-size: 13px; }
+    .rate-bar input { width: 110px; margin-bottom: 0; padding: 5px 8px; font-size: 14px; font-weight: 700; text-align: center; }
     .mic-wrap { display: flex; flex-direction: column; align-items: center; margin: 14px 0; }
-    .mic-btn { width: 66px; height: 66px; border-radius: 50%; background: #f59e0b; color: #0f172a; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 16px rgba(245,158,11,0.4); }
+    .mic-btn { width: 70px; height: 70px; border-radius: 50%; background: #f59e0b; color: #0f172a; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 16px rgba(245,158,11,0.4); }
     .mic-btn.recording { background: #ef4444; color: #fff; animation: pulse 1.4s infinite; }
     @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(239,68,68,0.7); } 70% { box-shadow: 0 0 0 18px rgba(239,68,68,0); } 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0); } }
-    .row-flex { display: flex; gap: 8px; }
+    .row-flex { display: flex; gap: 10px; }
     .row-flex input, .row-flex button { margin-bottom: 0; }
-    .row-flex button { width: auto; padding: 0 18px; }
-    .confirm-box { background: #fffbeb; border: 1px solid #fcd34d; border-radius: 12px; padding: 14px; margin-top: 14px; }
-    .details-box { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; font-size: 13px; margin: 10px 0; line-height: 1.6; }
-    .btn-save { flex: 1; background: #059669; color: #fff; font-weight: 700; padding: 10px; border-radius: 8px; font-size: 13px; }
-    .btn-cancel { flex: 1; background: #e2e8f0; color: #1e293b; font-weight: 700; padding: 10px; border-radius: 8px; font-size: 13px; }
+    .row-flex button { width: auto; padding: 0 20px; }
+    .confirm-box { background: #fffbeb; border: 2px solid #f59e0b; border-radius: 16px; padding: 20px; margin-top: 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.12); }
+    .details-box { background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 14px; font-size: 16px; margin: 14px 0; line-height: 1.8; }
+    .confirm-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+    @media (max-width: 480px) { .confirm-actions { grid-template-columns: 1fr; } }
+    .btn-save { width: 100%; background: #059669; color: #fff; font-weight: 800; padding: 16px 20px; border-radius: 12px; font-size: 17px; min-height: 54px; box-shadow: 0 4px 10px rgba(5,150,105,0.3); }
+    .btn-cancel { width: 100%; background: #e2e8f0; color: #0f172a; font-weight: 800; padding: 16px 20px; border-radius: 12px; font-size: 17px; min-height: 54px; border: 1px solid #cbd5e1; }
     .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px; }
     @media (min-width: 640px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
-    .kpi { background: #fff; padding: 12px; border-radius: 12px; border: 1px solid #e2e8f0; }
-    .kpi-label { font-size: 12px; color: #64748b; }
-    .kpi-val { font-size: 19px; font-weight: 700; margin-top: 4px; }
-    .kpi-sub { font-size: 11px; color: #64748b; margin-top: 2px; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
-    th, td { padding: 9px 6px; border-bottom: 1px solid #e2e8f0; text-align: start; }
-    th { background: #f8fafc; color: #475569; font-weight: 600; }
+    .kpi { background: #fff; padding: 14px; border-radius: 12px; border: 1px solid #e2e8f0; }
+    .kpi-label { font-size: 13px; color: #64748b; font-weight: 600; }
+    .kpi-val { font-size: 20px; font-weight: 800; margin-top: 4px; }
+    .kpi-sub { font-size: 12px; color: #64748b; margin-top: 2px; }
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 10px; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid #e2e8f0; text-align: start; }
+    th { background: #f8fafc; color: #334155; font-weight: 700; }
     .green { color: #059669; font-weight: 700; }
     .red { color: #e11d48; font-weight: 700; }
-    .act-btn { padding: 4px 8px; border-radius: 6px; font-size: 12px; margin-inline-end: 4px; }
+    .act-btn { padding: 6px 10px; border-radius: 6px; font-size: 13px; margin-inline-end: 4px; }
     .act-edit { background: #e0f2fe; color: #0369a1; }
     .act-del { background: #fee2e2; color: #b91c1c; }
     .todo-item { display: flex; align-items: center; justify-content: space-between; padding: 10px; border: 1px solid #e2e8f0; border-radius: 10px; margin-top: 8px; font-size: 13px; background: #f8fafc; }
     .todo-badge { background: #fef3c7; color: #b45309; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; }
-    @media print { .no-print { display: none !important; } html, body { height: auto !important; min-height: 0 !important; background: #fff !important; } .card { box-shadow: none !important; border: none !important; margin: 0 !important; padding: 10px 0 !important; } }
+    @media print {
+      .no-print { display: none !important; }
+      html, body { height: auto !important; min-height: 0 !important; background: #fff !important; color: #000 !important; font-size: 15pt !important; }
+      .container { max-width: 100% !important; width: 100% !important; padding: 0 !important; margin: 0 !important; }
+      .card { box-shadow: none !important; border: none !important; margin: 0 !important; padding: 8px 0 !important; }
+      #projectBanner { border: 2px solid #0f172a !important; padding: 16px !important; margin-bottom: 16px !important; }
+      #bannerTitle { font-size: 22pt !important; }
+      #bannerClient, #bannerDate { font-size: 13pt !important; color: #1e293b !important; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 12px !important; margin-bottom: 18px !important; }
+      .kpi { border: 1.5px solid #94a3b8 !important; padding: 14px !important; }
+      .kpi-label { font-size: 13pt !important; color: #1e293b !important; }
+      .kpi-val { font-size: 20pt !important; }
+      .kpi-sub { font-size: 12pt !important; color: #334155 !important; }
+      table { font-size: 13.5pt !important; width: 100% !important; }
+      th, td { padding: 10px 8px !important; border-bottom: 1px solid #94a3b8 !important; }
+      th { background: #e2e8f0 !important; color: #000 !important; font-size: 14pt !important; }
+    }
   </style>
 </head>
 <body>
@@ -91,7 +110,7 @@
     <input id="passInput" type="password" data-ph-ar="كلمة المرور" data-ph-en="Password" placeholder="كلمة المرور" />
     <button onclick="handleAuth('login')" class="btn-primary" data-ar="دخول" data-en="Sign In">دخول</button>
     <button onclick="handleAuth('signup')" class="btn-amber" data-ar="إنشاء حساب جديد" data-en="Create New Account">إنشاء حساب جديد</button>
-    <p id="authMsg" style="font-size:12px; text-align:center; color:#dc2626; margin-top:10px;"></p>
+    <p id="authMsg" style="font-size:13px; text-align:center; color:#dc2626; margin-top:10px;"></p>
   </main>
 
   <section id="lockScreen" class="card auth-box hidden no-print" style="text-align:center; border-color:#fcd34d;">
@@ -120,10 +139,10 @@
       <h3 style="font-size:16px; font-weight:700; margin-bottom:12px;" data-ar="➕ إضافة مشروع جديد" data-en="➕ Add New Project">➕ إضافة مشروع جديد</h3>
       <input id="npName" type="text" data-ph-ar="اسم المشروع (مثال: فيلا جبيل)" data-ph-en="Project Name (e.g., Byblos Villa)" placeholder="اسم المشروع (مثال: فيلا جبيل)" />
       <input id="npClient" type="text" data-ph-ar="اسم العميل" data-ph-en="Client Name" placeholder="اسم العميل" />
-          <input id="npLocation" type="text" data-ph-ar="موقع المشروع (مثال: جبيل، الأشرفية)" data-ph-en="Project Location (e.g., Byblos, Achrafieh)" placeholder="موقع المشروع (مثال: جبيل، الأشرفية)" />
-  <input id="npPhone" type="tel" data-ph-ar="رقم واتساب العميل (+961...)" data-ph-en="Client WhatsApp (+961...)" placeholder="رقم واتساب العميل (+961...)" />
+      <input id="npLocation" type="text" data-ph-ar="موقع المشروع (مثال: جبيل، الأشرفية)" data-ph-en="Project Location (e.g., Byblos, Achrafieh)" placeholder="موقع المشروع (مثال: جبيل، الأشرفية)" />
+      <input id="npPhone" type="tel" data-ph-ar="رقم واتساب العميل (+961...)" data-ph-en="Client WhatsApp (+961...)" placeholder="رقم واتساب العميل (+961...)" />
       <input id="npValue" type="number" data-ph-ar="قيمة العقد ($)" data-ph-en="Contract Value ($)" placeholder="قيمة العقد ($)" />
-      <div class="row-flex">
+      <div class="confirm-actions">
         <button onclick="createProjectManual()" class="btn-save" data-ar="حفظ المشروع" data-en="Save Project">حفظ المشروع</button>
         <button onclick="switchTab('dash')" class="btn-cancel" data-ar="رجوع" data-en="Back">رجوع</button>
       </div>
@@ -146,12 +165,12 @@
 
         <div class="mic-wrap">
           <button id="micBtn" onclick="toggleRecording()" class="mic-btn">
-            <svg width="28" height="28" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <svg width="30" height="30" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z" />
               <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v4m-4 0h8" />
             </svg>
           </button>
-          <p id="micStatus" style="font-size:12px; color:#64748b; margin-top:10px; text-align:center;" data-ar="اضغط للتحدث (يدعم الدولار والليرة اللبنانية)" data-en="Tap to speak (supports USD & Lebanese Lira)">اضغط للتحدث (يدعم الدولار والليرة اللبنانية)</p>
+          <p id="micStatus" style="font-size:13px; color:#64748b; margin-top:10px; text-align:center;" data-ar="اضغط للتحدث (يدعم الإضافة والخصم بالعربي والإنجليزي)" data-en="Tap to speak (supports Add & Deduct in Arabic & English)">اضغط للتحدث (يدعم الإضافة والخصم بالعربي والإنجليزي)</p>
         </div>
 
         <div class="row-flex">
@@ -160,19 +179,19 @@
         </div>
 
         <div id="confirmCard" class="confirm-box hidden">
-          <p id="transcriptText" style="font-size:12px; color:#64748b;"></p>
-          <p id="aiReplyText" style="font-size:14px; font-weight:700; margin-top:4px;"></p>
+          <p id="transcriptText" style="font-size:13px; color:#64748b;"></p>
+          <p id="aiReplyText" style="font-size:16px; font-weight:700; margin-top:4px; color:#0f172a;"></p>
           <div id="parsedDetails" class="details-box"></div>
-          <div class="row-flex" id="confirmBtns">
-            <button onclick="confirmSave()" class="btn-save" data-ar="تأكيد وحفظ" data-en="Confirm & Save">تأكيد وحفظ</button>
-            <button onclick="cancelConfirm()" class="btn-cancel" data-ar="إلغاء" data-en="Cancel">إلغاء</button>
+          <div class="confirm-actions" id="confirmBtns">
+            <button onclick="confirmSave()" class="btn-save" data-ar="✅ تأكيد وحفظ" data-en="✅ Confirm & Save">✅ تأكيد وحفظ</button>
+            <button onclick="cancelConfirm()" class="btn-cancel" data-ar="✖ إلغاء" data-en="✖ Cancel">✖ إلغاء</button>
           </div>
         </div>
       </div>
 
       <div id="projectBanner" style="background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:12px 16px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center;">
         <div>
-          <div id="bannerTitle" style="font-weight:700; font-size:16px; color:#0f172a;">كل المشاريع</div>
+          <div id="bannerTitle" style="font-weight:700; font-size:16px; color:#0f172a;" data-ar="كل المشاريع" data-en="All Projects">كل المشاريع</div>
           <div id="bannerClient" style="font-size:12px; color:#64748b;"></div>
         </div>
         <div id="bannerDate" style="font-size:12px; color:#64748b;"></div>
@@ -188,9 +207,9 @@
       <div class="card">
         <div style="display:flex; align-items:center; justify-content:space-between;">
           <h3 style="font-size:16px; font-weight:700;" data-ar="سجل العمليات المالية" data-en="Financial Ledger">سجل العمليات المالية</h3>
-          <button onclick="window.print()" class="no-print btn-primary" style="width:auto; padding:8px 14px; font-size:12px; margin-bottom:0;" data-ar="تصدير تقرير PDF" data-en="Export PDF Report">تصدير تقرير PDF</button>
+          <button onclick="exportZoomablePdf()" class="no-print btn-primary" style="width:auto; padding:9px 14px; font-size:13px; margin-bottom:0;" data-ar="📄 تصدير تقرير PDF" data-en="📄 Export PDF Report">📄 تصدير تقرير PDF</button>
         </div>
-        <div id="ledgerContainer"></div>
+        <div id="ledgerContainer" class="table-wrap"></div>
       </div>
 
       <div class="card no-print">
@@ -201,10 +220,11 @@
       </div>
     </div>
   </section>
+
   <script>
     let sb = null, currentLang = 'ar', currentUser = null, pendingAction = null, ttsEnabled = true;
     let allProjects = new Array(), archivedProjects = new Array(), allExpenses = new Array(), allLabor = new Array(), allPayments = new Array();
-    let mediaRecorder = null, audioChunks = new Array(), isRecording = false;
+    let mediaRecorder = null, audioChunks = new Array(), isRecording = false, currentAudioEl = null;
 
     const savedRate = localStorage.getItem('bl_lbp_rate');
     if (savedRate) document.getElementById('lbpRateInput').value = savedRate;
@@ -216,14 +236,32 @@
     function toggleTts() {
       ttsEnabled = !ttsEnabled;
       document.getElementById('ttsBtn').innerText = ttsEnabled ? '🔊' : '🔇';
-      if (!ttsEnabled && window.speechSynthesis) window.speechSynthesis.cancel();
+      if (!ttsEnabled) {
+        if (currentAudioEl) { currentAudioEl.pause(); currentAudioEl = null; }
+        if (window.speechSynthesis) window.speechSynthesis.cancel();
+      }
     }
 
-    function speakText(text) {
+    function playVoiceReply(base64Audio, fallbackText) {
+      if (!ttsEnabled) return;
+      if (currentAudioEl) { currentAudioEl.pause(); currentAudioEl = null; }
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+
+      if (base64Audio) {
+        try {
+          currentAudioEl = new Audio("data:audio/mp3;base64," + base64Audio);
+          currentAudioEl.play().catch(() => speakBrowserFallback(fallbackText));
+          return;
+        } catch (e) {}
+      }
+      speakBrowserFallback(fallbackText);
+    }
+
+        function speakBrowserFallback(text) {
       if (!ttsEnabled || !window.speechSynthesis || !text) return;
-      window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = currentLang === 'ar' ? 'ar-SA' : 'en-US';
+      const isArabicText = /[\u0600-\u06FF]/.test(text);
+      u.lang = isArabicText ? 'ar-SA' : 'en-US';
       window.speechSynthesis.speak(u);
     }
 
@@ -236,22 +274,30 @@
     window.addEventListener('sb-ready', initSupabase);
     setTimeout(initSupabase, 800);
 
-    function toggleLang() {
-      currentLang = currentLang === 'ar' ? 'en' : 'ar';
+    function applyTranslations() {
       document.documentElement.lang = currentLang;
       document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
       document.getElementById('langBtn').innerText = currentLang === 'ar' ? 'English' : 'عربي';
-      document.querySelectorAll('[data-ar]').forEach(el => { el.innerText = el.getAttribute('data-' + currentLang); });
-      document.querySelectorAll('[data-ph-ar]').forEach(el => { el.placeholder = el.getAttribute('data-ph-' + currentLang); });
-      if (allProjects.length || archivedProjects.length) {
-        const sel = document.getElementById('activeProjectSelect');
+      document.querySelectorAll('[data-ar]').forEach(el => {
+        el.innerText = el.getAttribute('data-' + currentLang);
+      });
+      document.querySelectorAll('[data-ph-ar]').forEach(el => {
+        el.placeholder = el.getAttribute('data-ph-' + currentLang);
+      });
+    }
+
+    function toggleLang() {
+      currentLang = currentLang === 'ar' ? 'en' : 'ar';
+      applyTranslations();
+      const sel = document.getElementById('activeProjectSelect');
+      if (sel) {
         const prev = sel.value;
         sel.innerHTML = `<option value="ALL">${currentLang === 'ar' ? 'كل المشاريع (الإجمالي)' : 'All Projects (Total)'}</option>` +
           allProjects.map(p => `<option value="${p.id}">${p.project_name}</option>`).join('');
         if (prev) sel.value = prev;
-        renderFilteredView();
-        renderArchiveList();
       }
+      renderFilteredView();
+      renderArchiveList();
     }
 
     function switchTab(tab) {
@@ -268,12 +314,22 @@
       const name = document.getElementById('npName').value.trim();
       if (!name) { alert(currentLang === 'ar' ? 'أدخل اسم المشروع' : 'Enter project name'); return; }
       const client = document.getElementById('npClient').value.trim();
+      const location = document.getElementById('npLocation').value.trim();
       const phone = document.getElementById('npPhone').value.trim();
       const val = Number(document.getElementById('npValue').value) || 0;
-      const r = await sb.from('projects').insert({ user_id: currentUser.id, project_name: name, client_name: client, client_phone: phone, contract_value: val, currency: 'USD' }).select().single();
+      const r = await sb.from('projects').insert({
+        user_id: currentUser.id,
+        project_name: name,
+        client_name: client,
+        location: location,
+        client_phone: phone,
+        contract_value: val,
+        currency: 'USD'
+      }).select().single();
       if (r.error) { alert(r.error.message); return; }
       document.getElementById('npName').value = '';
       document.getElementById('npClient').value = '';
+      document.getElementById('npLocation').value = '';
       document.getElementById('npPhone').value = '';
       document.getElementById('npValue').value = '';
       switchTab('dash');
@@ -306,6 +362,7 @@
       currentUser = session.user;
       document.getElementById('authScreen').classList.add('hidden');
       document.getElementById('logoutBtn').classList.remove('hidden');
+      applyTranslations();
       checkSubscription();
     }
 
@@ -322,6 +379,7 @@
         document.getElementById('appScreen').classList.add('hidden');
       }
     }
+
     async function toggleRecording() {
       const btn = document.getElementById('micBtn'), status = document.getElementById('micStatus');
       if (!isRecording) {
@@ -335,7 +393,9 @@
           isRecording = true;
           btn.classList.add('recording');
           status.innerText = currentLang === 'ar' ? "جاري التسجيل... اضغط للإيقاف" : "Recording... Tap to stop";
-        } catch (err) { alert("يرجى السماح باستخدام الميكروفون / Allow microphone in browser settings"); }
+        } catch (err) {
+          alert(currentLang === 'ar' ? "يرجى السماح باستخدام الميكروفون في إعدادات المتصفح" : "Please allow microphone access in browser settings");
+        }
       } else {
         mediaRecorder.stop();
         isRecording = false;
@@ -377,12 +437,13 @@
       return `${header}\n${details}`;
     }
 
-
     async function processVoiceOrText(audioBlob, textStr) {
       const formData = new FormData();
       if (audioBlob) formData.append('audio', audioBlob, 'voice.webm');
       if (textStr) formData.append('text', textStr);
+      formData.append('lang', currentLang);
       formData.append('language', currentLang);
+      formData.append('projects', JSON.stringify(allProjects.map(p => ({ id: p.id, name: p.project_name, contract_value: p.contract_value }))));
       formData.append('context', buildContextSummary());
 
       const sessRes = await sb.auth.getSession();
@@ -393,34 +454,85 @@
         body: formData
       });
       const data = await res.json();
-      document.getElementById('micStatus').innerText = currentLang === 'ar' ? "اضغط للتحدث (يدعم الدولار والليرة اللبنانية)" : "Tap to speak (supports USD & Lebanese Lira)";
+      document.getElementById('micStatus').innerText = currentLang === 'ar'
+        ? "اضغط للتحدث (يدعم الإضافة والخصم بالعربي والإنجليزي)"
+        : "Tap to speak (supports Add & Deduct in Arabic & English)";
       if (data.error) { alert(data.error); return; }
 
-      pendingAction = data.result;
-      if (pendingAction.currency === 'LBP' && pendingAction.amount) {
-        pendingAction.usdAmount = Number((Number(pendingAction.amount) / getRate()).toFixed(2));
-      } else {
-        pendingAction.usdAmount = Number(pendingAction.amount || 0);
+      const r = data.result ? { ...data.result, transcript: data.transcript, audio_base64: data.audio_base64 } : data;
+      const rawText = (r.transcript || textStr || "").toLowerCase();
+
+      const isDeduct = r.operation === 'deduct' ||
+        /خصم|اخصم|نقص|انقص|اطرح|رجع|مرتجع|deduct|subtract|minus|reduce|return|refund/.test(rawText);
+
+      let normalizedAction = r.action || 'confirm_action';
+      if (r.intent === 'query' || normalizedAction === 'query' || normalizedAction === 'unknown') {
+        normalizedAction = 'query';
+      } else if (r.intent === 'export_pdf' || normalizedAction === 'export_pdf') {
+        exportZoomablePdf();
+        return;
+      } else if (r.target === 'contract' || /عقد|contract/.test(rawText)) {
+        normalizedAction = isDeduct ? 'deduct_contract' : 'add_contract';
+      } else if (r.target === 'payment' || normalizedAction === 'add_payment' || /دفعة|قبض|payment/.test(rawText)) {
+        normalizedAction = isDeduct ? 'deduct_payment' : 'add_payment';
+      } else if (r.target === 'labor' || normalizedAction === 'add_labor') {
+        normalizedAction = 'add_labor';
+      } else if (r.target === 'expense' || normalizedAction === 'add_expense') {
+        normalizedAction = isDeduct ? 'deduct_expense' : 'add_expense';
       }
 
-      document.getElementById('transcriptText').innerText = `"${data.transcript}"`;
-      document.getElementById('aiReplyText').innerText = data.result.reply;
-      speakText(data.result.reply);
+      pendingAction = {
+        ...r,
+        action: normalizedAction,
+        operation: isDeduct ? 'deduct' : 'add',
+        description: r.description || r.item || '',
+        reply: r.reply || r.reply_text || ''
+      };
 
-      if (data.result.action === 'query' || data.result.action === 'unknown') {
+      const absAmount = Math.abs(Number(pendingAction.amount || 0));
+      if (pendingAction.currency === 'LBP' && absAmount) {
+        pendingAction.usdAmount = Number((absAmount / getRate()).toFixed(2));
+      } else {
+        pendingAction.usdAmount = absAmount;
+      }
+
+      document.getElementById('transcriptText').innerText = r.transcript ? `"${r.transcript}"` : '';
+      document.getElementById('aiReplyText').innerText = pendingAction.reply;
+      playVoiceReply(r.audio_base64, pendingAction.reply);
+
+      if (normalizedAction === 'query') {
         document.getElementById('parsedDetails').classList.add('hidden');
         document.getElementById('confirmBtns').classList.add('hidden');
       } else {
         document.getElementById('parsedDetails').classList.remove('hidden');
         document.getElementById('confirmBtns').classList.remove('hidden');
         const selEl = document.getElementById('activeProjectSelect');
-        const selLabel = selEl.options.item(selEl.selectedIndex)?.text || 'Default';
+        const selLabel = selEl.options.item(selEl.selectedIndex)?.text || '-';
         const convNote = pendingAction.currency === 'LBP' ? ` (= $${pendingAction.usdAmount} @ ${getRate().toLocaleString()})` : '';
+
+        const actionLabels = {
+          add_contract: currentLang === 'ar' ? '➕ إضافة إلى قيمة العقد' : '➕ Add to Contract Value',
+          deduct_contract: currentLang === 'ar' ? '➖ خصم من قيمة العقد' : '➖ Deduct from Contract Value',
+          add_payment: currentLang === 'ar' ? '➕ إضافة دفعة عميل' : '➕ Add Client Payment',
+          deduct_payment: currentLang === 'ar' ? '➖ خصم من دفعات العميل' : '➖ Deduct from Client Payment',
+          add_expense: currentLang === 'ar' ? '➕ إضافة مصروف' : '➕ Add Expense',
+          deduct_expense: currentLang === 'ar' ? '➖ خصم / مرتجع مصروف' : '➖ Deduct / Return Expense',
+          add_labor: currentLang === 'ar' ? '➕ إضافة عمالة' : '➕ Add Labor',
+          create_project: currentLang === 'ar' ? '🆕 إنشاء مشروع جديد' : '🆕 Create New Project'
+        };
+
+        const lblAction = currentLang === 'ar' ? 'العملية:' : 'Action:';
+        const lblProj = currentLang === 'ar' ? 'المشروع:' : 'Project:';
+        const lblAmt = currentLang === 'ar' ? 'المبلغ:' : 'Amount:';
+        const lblDet = currentLang === 'ar' ? 'التفاصيل:' : 'Details:';
+        const amtColor = isDeduct ? '#e11d48' : '#059669';
+        const signPrefix = isDeduct ? '-' : '+';
+
         document.getElementById('parsedDetails').innerHTML =
-          `<div><b>Action:</b> ${data.result.action}</div>` +
-          `<div><b>Project:</b> ${data.result.project_name || selLabel}</div>` +
-          `<div><b>Amount:</b> ${Number(data.result.amount || 0).toLocaleString()} ${data.result.currency || 'USD'}${convNote}</div>` +
-          `<div><b>Details:</b> ${data.result.description || data.result.worker_name || '-'}</div>`;
+          `<div><b>${lblAction}</b> <span style="color:${amtColor}; font-weight:800;">${actionLabels[normalizedAction] || normalizedAction}</span></div>` +
+          `<div><b>${lblProj}</b> ${r.project_name || selLabel}</div>` +
+          `<div><b>${lblAmt}</b> <span style="color:${amtColor}; font-weight:800;">${signPrefix}${absAmount.toLocaleString()} ${r.currency || 'USD'}${convNote}</span></div>` +
+          `<div><b>${lblDet}</b> ${pendingAction.description || r.worker_name || '-'}</div>`;
       }
       document.getElementById('confirmCard').classList.remove('hidden');
     }
@@ -432,161 +544,46 @@
       const p = pendingAction;
       const today = new Date().toISOString().split('T').at(0);
       const selVal = document.getElementById('activeProjectSelect').value;
-      let projectId = (selVal && selVal !== 'ALL') ? selVal : (allProjects.at(0)?.id || null);
+      let targetProj = (selVal && selVal !== 'ALL') ? allProjects.find(pr => String(pr.id) === String(selVal)) : allProjects.at(0);
 
       if (p.project_name) {
         const match = allProjects.find(pr => pr.project_name.toLowerCase().includes(p.project_name.toLowerCase()));
-        if (match) projectId = match.id;
+        if (match) targetProj = match;
       }
 
-      const amtUsd = p.usdAmount || 0;
+      const projectId = targetProj?.id || null;
+      const amtUsd = Math.abs(p.usdAmount || 0);
+      const isDeduct = p.operation === 'deduct';
+      const signedUsd = isDeduct ? -amtUsd : amtUsd;
       const lbpTag = p.currency === 'LBP' ? ` (${Number(p.amount).toLocaleString()} L.L.)` : '';
       let dbErr = null;
 
       if (p.action === 'create_project') {
-        const r = await sb.from('projects').insert({ user_id: currentUser.id, project_name: p.project_name || p.description || 'New Project', client_name: p.client_name || '', currency: 'USD', contract_value: amtUsd });
+        const r = await sb.from('projects').insert({
+          user_id: currentUser.id,
+          project_name: p.project_name || p.description || 'New Project',
+          client_name: p.client_name || '',
+          currency: 'USD',
+          contract_value: amtUsd
+        });
         dbErr = r.error;
-      } else if (p.action === 'add_expense') {
+      } else if (p.action === 'add_contract' || p.action === 'deduct_contract') {
+        if (!targetProj) { alert(currentLang === 'ar' ? 'اختر مشروعاً أولاً!' : 'Select a project first!'); return; }
+        const updatedContract = Number(targetProj.contract_value || 0) + signedUsd;
+        const r = await sb.from('projects').update({ contract_value: updatedContract }).eq('id', projectId);
+        dbErr = r.error;
+      } else if (p.action === 'add_payment' || p.action === 'deduct_payment') {
         if (!projectId) { alert(currentLang === 'ar' ? 'أنشئ مشروعاً أولاً!' : 'Create a project first!'); return; }
-        const r = await sb.from('expenses').insert({ user_id: currentUser.id, project_id: projectId, expense_date: today, category: p.category || 'General', description: (p.description || '') + lbpTag, amount: amtUsd });
+        const defaultNote = isDeduct ? (currentLang === 'ar' ? 'خصم من دفعة العميل' : 'Payment Deduction') : (currentLang === 'ar' ? 'دفعة عميل' : 'Client Payment');
+        const r = await sb.from('client_payments').insert({
+          user_id: currentUser.id,
+          project_id: projectId,
+          payment_date: today,
+          amount: signedUsd,
+          notes: (p.description || defaultNote) + lbpTag
+        });
         dbErr = r.error;
-      } else if (p.action === 'add_labor') {
-        if (!projectId) { alert(currentLang === 'ar' ? 'أنشئ مشروعاً أولاً!' : 'Create a project first!'); return; }
-        const rate = p.currency === 'LBP' ? Number((Number(p.daily_rate || p.amount || 0) / getRate()).toFixed(2)) : Number(p.daily_rate || p.amount || 0);
-        const days = Number(p.days_worked || 1);
-        const r = await sb.from('labor').insert({ user_id: currentUser.id, project_id: projectId, work_date: today, worker_name: p.worker_name || 'Worker', role: (p.role || 'Labor') + lbpTag, daily_rate: rate, days_worked: days, total_cost: Number((rate * days).toFixed(2)) });
-        dbErr = r.error;
-      } else if (p.action === 'add_payment') {
-        if (!projectId) { alert(currentLang === 'ar' ? 'أنشئ مشروعاً أولاً!' : 'Create a project first!'); return; }
-        const r = await sb.from('client_payments').insert({ user_id: currentUser.id, project_id: projectId, payment_date: today, amount: amtUsd, notes: (p.description || '') + lbpTag });
-        dbErr = r.error;
-      }
-
-      if (dbErr) { alert("Save Error: " + dbErr.message); return; }
-      cancelConfirm();
-      await loadDashboard();
-    }
-
-    async function archiveProject() {
-      const selId = document.getElementById('activeProjectSelect').value;
-      if (!selId || selId === 'ALL') return;
-      const proj = allProjects.find(p => String(p.id) === String(selId));
-      const msg = currentLang === 'ar' ? `نقل "${proj?.project_name}" إلى الأرشيف؟` : `Move "${proj?.project_name}" to Archive?`;
-      if (!confirm(msg)) return;
-      await sb.from('projects').update({ archived: true }).eq('id', selId);
-      loadDashboard();
-    }
-
-    async function restoreProject(id) { await sb.from('projects').update({ archived: false }).eq('id', id); loadDashboard(); }
-
-    async function permanentDeleteProject(id, name) {
-      const msg = currentLang === 'ar' ? `حذف "${name}" نهائياً من كل مكان؟` : `Permanently delete "${name}" everywhere?`;
-      if (!confirm(msg)) return;
-      await sb.from('expenses').delete().eq('project_id', id);
-      await sb.from('labor').delete().eq('project_id', id);
-      await sb.from('client_payments').delete().eq('project_id', id);
-      await sb.from('projects').delete().eq('id', id);
-      loadDashboard();
-    }
-
-    function renderArchiveList() {
-      const box = document.getElementById('archiveList');
-      if (!archivedProjects.length) {
-        box.innerHTML = `<p style="font-size:12px; color:#64748b;">${currentLang === 'ar' ? 'الأرشيف فارغ حالياً' : 'No archived projects'}</p>`;
-        return;
-      }
-      box.innerHTML = archivedProjects.map(p =>
-        `<div class="todo-item"><span><b>${p.project_name}</b> ($${Number(p.contract_value || 0).toLocaleString()})</span><div><button class="act-btn act-edit" onclick="restoreProject('${p.id}')">${currentLang === 'ar' ? 'استرجاع ↩' : 'Restore ↩'}</button><button class="act-btn act-del" onclick="permanentDeleteProject('${p.id}','${String(p.project_name).replace(/'/g, '')}')">${currentLang === 'ar' ? 'حذف نهائي 🗑️' : 'Delete Forever 🗑️'}</button></div></div>`
-      ).join('');
-    }
-
-    async function deleteRow(tbl, id) {
-      if (!confirm(currentLang === 'ar' ? 'حذف هذا السجل؟' : 'Delete this entry?')) return;
-      await sb.from(tbl).delete().eq('id', id);
-      loadDashboard();
-    }
-
-    async function editRow(tbl, id, oldAmt, oldDesc) {
-      const newAmt = prompt(currentLang === 'ar' ? 'المبلغ الجديد ($):' : 'New Amount ($):', oldAmt);
-      if (newAmt === null) return;
-      const newDesc = prompt(currentLang === 'ar' ? 'التفاصيل:' : 'Details:', oldDesc);
-      if (newDesc === null) return;
-      const payload = tbl === 'labor' ? { total_cost: Number(newAmt), role: newDesc } : (tbl === 'client_payments' ? { amount: Number(newAmt), notes: newDesc } : { amount: Number(newAmt), description: newDesc });
-      await sb.from(tbl).update(payload).eq('id', id);
-      loadDashboard();
-    }
-
-    async function loadDashboard() {
-      const rP = await sb.from('projects').select('*').order('created_at', { ascending: false });
-      const rE = await sb.from('expenses').select('*').order('created_at', { ascending: false });
-      const rL = await sb.from('labor').select('*').order('created_at', { ascending: false });
-      const rC = await sb.from('client_payments').select('*').order('created_at', { ascending: false });
-
-      const rawProjs = rP.data || new Array();
-      allProjects = rawProjs.filter(p => !p.archived);
-      archivedProjects = rawProjs.filter(p => p.archived);
-      allExpenses = rE.data || new Array();
-      allLabor = rL.data || new Array();
-      allPayments = rC.data || new Array();
-
-      const sel = document.getElementById('activeProjectSelect');
-      const prev = sel.value;
-      sel.innerHTML = `<option value="ALL">${currentLang === 'ar' ? 'كل المشاريع (الإجمالي)' : 'All Projects (Total)'}</option>` +
-        allProjects.map(p => `<option value="${p.id}">${p.project_name}</option>`).join('');
-      if (prev && (prev === 'ALL' || allProjects.some(p => String(p.id) === String(prev)))) sel.value = prev;
-      else if (allProjects.length) sel.value = allProjects.at(0).id;
-
-      renderFilteredView();
-    }
-
-    function renderFilteredView() {
-      const selId = document.getElementById('activeProjectSelect').value;
-      const isAll = !selId || selId === 'ALL';
-      document.getElementById('archProjBtn').classList.toggle('hidden', isAll);
-
-      const activeIds = new Set(allProjects.map(p => String(p.id)));
-      const projects = isAll ? allProjects : allProjects.filter(p => String(p.id) === String(selId));
-      const expenses = isAll ? allExpenses.filter(x => activeIds.has(String(x.project_id))) : allExpenses.filter(x => String(x.project_id) === String(selId));
-      const labor = isAll ? allLabor.filter(x => activeIds.has(String(x.project_id))) : allLabor.filter(x => String(x.project_id) === String(selId));
-      const payments = isAll ? allPayments.filter(x => activeIds.has(String(x.project_id))) : allPayments.filter(x => String(x.project_id) === String(selId));
-
-      const ap = projects.at(0);
-      document.getElementById('bannerTitle').innerText = isAll ? (currentLang === 'ar' ? 'تقرير جميع المشاريع' : 'All Projects Summary') : (ap?.project_name || '');
-           const locTxt = ap?.location ? ` | 📍 ${ap.location}` : '';
-      const dateTxt = ap?.created_at ? ` | 📅 ${String(ap.created_at).split('T').at(0)}` : '';
-      document.getElementById('bannerClient').innerText = (!isAll && ap)
-        ? `${currentLang === 'ar' ? 'العميل: ' : 'Client: '}${ap.client_name || '-'}${locTxt}${dateTxt}`
-        : '';
-
-      document.getElementById('bannerDate').innerText = new Date().toISOString().split('T').at(0);
-
-      const rate = getRate();
-      const sum = (arr, k) => arr.reduce((a, i) => a + Number(i[k] || 0), 0);
-      const cVal = sum(projects, 'contract_value'), pVal = sum(payments, 'amount'), costVal = sum(expenses, 'amount') + sum(labor, 'total_cost'), netVal = pVal - costVal;
-
-      document.getElementById('kpiContract').innerText = `$${cVal.toLocaleString()}`;
-      document.getElementById('kpiContractLbp').innerText = `${Math.round(cVal * rate).toLocaleString()} L.L.`;
-      document.getElementById('kpiPayments').innerText = `$${pVal.toLocaleString()}`;
-      document.getElementById('kpiPaymentsLbp').innerText = `${Math.round(pVal * rate).toLocaleString()} L.L.`;
-      document.getElementById('kpiCosts').innerText = `$${costVal.toLocaleString()}`;
-      document.getElementById('kpiCostsLbp').innerText = `${Math.round(costVal * rate).toLocaleString()} L.L.`;
-      document.getElementById('kpiNet').innerText = `$${netVal.toLocaleString()}`;
-      document.getElementById('kpiNetLbp').innerText = `${Math.round(netVal * rate).toLocaleString()} L.L.`;
-
-      const rows = new Array().concat(
-        payments.map(x => ({ tbl: 'client_payments', id: x.id, date: x.payment_date, type: currentLang === 'ar' ? 'دفعة عميل' : 'Payment', desc: x.notes || '-', rawAmt: x.amount, amt: `+$${x.amount}`, cls: 'green' })),
-        expenses.map(x => ({ tbl: 'expenses', id: x.id, date: x.expense_date, type: `${currentLang === 'ar' ? 'مصروف' : 'Expense'} / ${x.category}`, desc: x.description || '-', rawAmt: x.amount, amt: `-$${x.amount}`, cls: 'red' })),
-        labor.map(x => ({ tbl: 'labor', id: x.id, date: x.work_date, type: `${currentLang === 'ar' ? 'عمالة' : 'Labor'} / ${x.worker_name}`, desc: `${x.role} (${x.days_worked}d)`, rawAmt: x.total_cost, amt: `-$${x.total_cost}`, cls: 'red' }))
-      );
-
-      const hDate = currentLang === 'ar' ? 'التاريخ' : 'Date', hType = currentLang === 'ar' ? 'النوع' : 'Type', hDesc = currentLang === 'ar' ? 'التفاصيل' : 'Details', hAmt = currentLang === 'ar' ? 'المبلغ' : 'Amount', hAct = currentLang === 'ar' ? 'إجراء' : 'Action';
-      const bodyHtml = rows.map(r =>
-        `<tr><td>${r.date || '-'}</td><td><b>${r.type}</b></td><td>${r.desc}</td><td class="${r.cls}">${r.amt}</td><td class="no-print"><button class="act-btn act-edit" onclick="editRow('${r.tbl}','${r.id}',${r.rawAmt},'${String(r.desc).replace(/'/g, '')}')">✎</button><button class="act-btn act-del" onclick="deleteRow('${r.tbl}','${r.id}')">🗑️</button></td></tr>`
-      ).join('');
-
-      document.getElementById('ledgerContainer').innerHTML =
-        `<table><thead><tr><th>${hDate}</th><th>${hType}</th><th>${hDesc}</th><th>${hAmt}</th><th class="no-print">${hAct}</th></tr></thead><tbody>${bodyHtml}</tbody></table>`;
-    }
+      } else if (p.action === 'add_expense' || p.action === 'deduct_expense') {
   </script>
 </body>
 </html>
