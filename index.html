@@ -527,23 +527,23 @@
         /خصم|اخصم|نقص|انقص|اطرح|رجع|مرتجع|deduct|subtract|minus|reduce|return|refund/.test(rawText);
 
       let normalizedAction = r.action || 'confirm_action';
+          let normalizedAction = 'query';
       if (r.intent === 'archive_project' || /ارشف|أرشف|archive/.test(rawText)) {
         normalizedAction = 'archive_project';
       } else if (r.intent === 'restore_project' || /استرجع|استرجاع|restore/.test(rawText)) {
         normalizedAction = 'restore_project';
-         } else if (r.intent === 'create_project' || normalizedAction === 'create_project' || r.target === 'project' ||
+      } else if (r.intent === 'create_project' || r.action === 'create_project' || r.target === 'project' ||
         /افتح مشروع|مشروع جديد|انشئ مشروع|create project|new project|open project/.test(rawText)) {
-
         normalizedAction = 'create_project';
-      } else if (r.intent === 'query' || normalizedAction === 'query' || normalizedAction === 'unknown') {
-        normalizedAction = 'query';
       } else if (r.target === 'contract' || /عقد|contract/.test(rawText)) {
         normalizedAction = isDeduct ? 'deduct_contract' : 'add_contract';
-      } else if (r.target === 'payment' || normalizedAction === 'add_payment' || /دفعة|قبض|payment/.test(rawText)) {
+      } else if (r.target === 'payment' || r.action === 'add_payment' || /دفعة|دفع|قبض|payment|paid/.test(rawText)) {
         normalizedAction = isDeduct ? 'deduct_payment' : 'add_payment';
-      } else if (r.target === 'labor' || normalizedAction === 'add_labor') {
+      } else if (r.target === 'labor' || r.action === 'add_labor' || /عامل|عمالة|يومية|labor|worker/.test(rawText)) {
         normalizedAction = 'add_labor';
-      } else if (r.target === 'expense' || normalizedAction === 'add_expense') {
+      } else if (r.target === 'expense' || r.action === 'add_expense' || /مصروف|مصاريف|expense|expenses/.test(rawText)) {
+        normalizedAction = isDeduct ? 'deduct_expense' : 'add_expense';
+      } else if (Number(r.amount) > 0 && r.intent !== 'query') {
         normalizedAction = isDeduct ? 'deduct_expense' : 'add_expense';
       }
 
