@@ -215,7 +215,9 @@
 
    
       <span style="font-weight:700;" data-ar="💱 سعر صرف الدولار (1$ = ل.ل):" data-en="💱 USD to LBP Rate (1$ = LBP):">💱 سعر صرف الدولار (1$ = ل.ل):</span>
-      <input id="lbpRateInput" type="number" value="89500" onchange="saveRate()" />
+  <input id="lbpRateInput" type="number" inputmode="numeric" value="89500" onchange="saveRate()" style="width:115px; min-width:115px; text-align:center; font-weight:800; font-size:15px; padding:6px 8px;" />
+
+
     </div>
 
     <div id="tabNewProj" class="card no-print hidden">
@@ -299,7 +301,7 @@
       <div id="singlePageBar" class="page-bar hidden no-print">
         <button onclick="switchSubView('all')" class="btn-back" data-ar="← رجوع للوحة الرئيسية" data-en="← Back to Dashboard">← رجوع للوحة الرئيسية</button>
         <span id="singlePageLabel" style="font-weight:800; font-size:15px;"></span>
-        <button id="confirmPageBtn" onclick="confirmCurrentPage()" class="btn-confirm-page" data-ar="✅ تأكيد هذه الصفحة" data-en="✅ Confirm Page">✅ تأكيد هذه الصفحة</button>
+      
       </div>
 
       <div id="pageStatusBar" class="status-pills no-print"></div>
@@ -395,7 +397,8 @@
           <h3 id="ledgerSectionTitle" style="font-size:16px; font-weight:700;" data-ar="سجل العمليات المالية" data-en="Financial Ledger">سجل العمليات المالية</h3>
           <div style="display:flex; gap:6px; align-items:center;">
             <button id="pageAddBtn" onclick="openPageQuickAdd()" class="btn-confirm-page hidden" style="background:#0f172a;" data-ar="➕ إضافة سجل" data-en="➕ Add Entry">➕ إضافة سجل</button>
-            <select id="scopeFilterSelect" onchange="renderFilteredView()" style="width:auto; margin-bottom:0; padding:7px 10px; font-size:13px;">
+         <select id="scopeFilterSelect" onchange="renderFilteredView()" style="width:100%; margin-bottom:12px; font-weight:700;"></select>
+
               <option value="ALL" data-ar="كل نطاقات العمل" data-en="All Scopes of Work">كل نطاقات العمل</option>
               <option value="Excavation" data-ar="حفريات" data-en="Excavation">حفريات</option>
               <option value="Concrete" data-ar="باطون وحديد" data-en="Concrete & Steel">باطون وحديد</option>
@@ -500,8 +503,14 @@
 
     let mediaRecorder = null, audioChunks = new Array(), isRecording = false, currentAudioEl = null;
 
-    const savedRate = localStorage.getItem('bl_lbp_rate');
-    if (savedRate) document.getElementById('lbpRateInput').value = savedRate;
+       const savedRate = Number(localStorage.getItem('bl_lbp_rate'));
+    if (savedRate && savedRate >= 10000) {
+      document.getElementById('lbpRateInput').value = savedRate;
+    } else {
+      document.getElementById('lbpRateInput').value = 89500;
+      localStorage.setItem('bl_lbp_rate', 89500);
+    }
+
     document.getElementById('whishDisplay').innerText = "Whish / OMT: " + WHISH_PHONE;
 
     function getRate() { return Number(document.getElementById('lbpRateInput').value) || 89500; }
@@ -1070,8 +1079,9 @@ function cancelConfirm() { pendingAction = null; document.getElementById('confir
 
       document.getElementById('pageStatusBar').classList.toggle('hidden', !isMain);
       document.getElementById('singlePageBar').classList.toggle('hidden', isMain);
-      document.getElementById('confirmPageBtn').classList.toggle('hidden', isPdf);
-      document.getElementById('pageAddBtn').classList.toggle('hidden', isMain || isPdf);
+         document.getElementById('confirmPageBtn')?.classList.toggle('hidden', isPdf);
+      document.getElementById('pageAddBtn')?.classList.toggle('hidden', isMain || isPdf);
+
       document.getElementById('scopeFilterSelect').classList.toggle('hidden', isPdf);
 
       const isAr = currentLang === 'ar';
