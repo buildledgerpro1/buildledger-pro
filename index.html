@@ -372,7 +372,8 @@
   <script>
     let sb = null, currentLang = 'ar', currentUser = null, pendingAction = null, ttsEnabled = true;
         let allProjects = new Array(), archivedProjects = new Array(), allExpenses = new Array(), allLabor = new Array(), allPayments = new Array(), allSubs = new Array();
-    let currentSubView = 'all', qmState = null;
+       let currentSubView = 'all', qmState = null, confirmedPages = {};
+
 
 
     let mediaRecorder = null, audioChunks = new Array(), isRecording = false, currentAudioEl = null;
@@ -914,15 +915,51 @@ function cancelConfirm() { pendingAction = null; document.getElementById('confir
     }
 
 
-       function switchSubView(view) {
+        function switchSubView(view) {
       currentSubView = view;
-      const map = { all: 'subBtnAll', labor: 'subBtnLabor', sub: 'subBtnSub', mat: 'subBtnMat', sup: 'subBtnSup' };
+      const map = { all: 'subBtnAll', labor: 'subBtnLabor', sub: 'subBtnSub', mat: 'subBtnMat', sup: 'subBtnSup', pdf: 'subBtnPdf' };
       Object.keys(map).forEach(k => {
         const el = document.getElementById(map[k]);
         if (el) el.classList.toggle('active', k === view);
       });
+
+      const isMain = view === 'all';
+      const isPdf = view === 'pdf';
+      document.getElementById('mainKpiSection').classList.toggle('hidden', !isMain);
+      document.getElementById('pageStatusBar').classList.toggle('hidden', !isMain);
+      document.getElementById('singlePageBar').classList.toggle('hidden', isMain);
+      document.getElementById('confirmPageBtn').classList.toggle('hidden', isPdf);
+      document.getElementById('pageAddBtn').classList.toggle('hidden', isMain || isPdf);
+      document.getElementById('scopeFilterSelect').classList.toggle('hidden', isPdf);
+
+      const isAr = currentLang === 'ar';
+      const labels = {
+        labor: isAr ? '👷 صفحة سجل العمالة اليومي' : '👷 Daily Labor Roster Page',
+        sub: isAr ? '🏗️ صفحة المقاولين الثانويين' : '🏗️ Subcontractors Page',
+        mat: isAr ? '🧱 صفحة المواد حسب نطاق العمل' : '🧱 Materials Page',
+        sup: isAr ? '🚚 صفحة الموردين' : '🚚 Suppliers Page',
+        pdf: isAr ? '📄 معاينة التقرير النهائي متعدد الصفحات' : '📄 Final Multi-Page PDF Report'
+      };
+      document.getElementById('singlePageLabel').innerText = labels[view] || '';
       renderFilteredView();
     }
+
+    function openPageQuickAdd() {
+      if (['labor', 'sub', 'mat', 'sup'].includes(currentSubView)) {
+        openQuickModal(currentSubView, 'add');
+      }
+    }
+
+    function confirmCurrentPage() {
+      const selId = document.getElementById('activeProjectSelect').value || 'ALL';
+      if (!confirmedPages[selId]) confirmedPages[selId] = {};
+      confirmedPages[selId][currentSubView] = true;
+      localStorage.setItem('bl_confirmed_pages', JSON.stringify(confirmedPages));
+      switchSubView('all');
+    }
+
+    try { confirmedPages = JSON.parse(localStorage.getItem('bl_confirmed_pages') || '{}'); } catch (e) { confirmedPages = {}; }
+
 
     function openQuickModal(type, op) {
       const selId = document.getElementById('activeProjectSelect').value;
@@ -1075,6 +1112,29 @@ function cancelConfirm() { pendingAction = null; document.getElementById('confir
       renderFilteredView();
     }
 
+      function buildPdfHeaderHtml(ap, isAll, pageSubtitle, rate, cVal) {
+      const isAr = currentLang === 'ar';
+      const pName = isAll ? (isAr ? 'جميع المشاريع النشطة' : 'All Active Projects') : (ap?.project_name || '-');
+      const cName = isAll ? '-' : (ap?.client_name || '-');
+      const loc = isAll ? '-' : (ap?.location || '-');
+      const today = new Date().toISOString().split('T').at(0);
+      return `
+        <div class="pdf-header-box">
+          <div>
+            <div style="font-size:18px; font-weight:800; color:#0f172a;">🏗️ ${pName}</div>
+            <div style="font-size:13px; color:#334155; margin-top:4px;">
+              <b>${isAr ? 'العميل:' : 'Client:'}</b> ${cName} &nbsp;|&nbsp;
+              <b>${isAr ? 'الموقع:' : 'Location:'}</b> ${loc} &nbsp;|&nbsp;
+              <b>${isAr ? 'قيمة العقد:' : 'Contract Value:'}</b> $${cVal.toLocaleString()} (${Math.round(cVal * rate).toLocaleString()} L.L.)
+            </div>
+          </div>
+          <div style="text-align:end;">
+            <div style="font-weight:800; color:#d97706; font-size:14px;">${pageSubtitle}</div>
+            <div style="font-size:12px; color:#64748b;">${today}</div>
+          </div>
+        </div>`;
+    }
+
     function renderFilteredView() {
       const selId = document.getElementById('activeProjectSelect').value;
       const isAll = !selId || selId === 'ALL';
@@ -1123,26 +1183,64 @@ function cancelConfirm() { pendingAction = null; document.getElementById('confir
       setKpi('kpiNet', 'kpiNetLbp', netVal);
 
       const isAr = currentLang === 'ar';
+      const conf = confirmedPages[selId || 'ALL'] || {};
+      const pillItems = [
+        { k: 'labor', label: isAr ? 'العمالة' : 'Labor' },
+        { k: 'sub', label: isAr ? 'المقاولون' : 'Subcontractors' },
+        { k: 'mat', label: isAr ? 'المواد' : 'Materials' },
+        { k: 'sup', label: isAr ? 'الموردون' : 'Suppliers' }
+      ];
+      document.getElementById('pageStatusBar').innerHTML = pillItems.map(it =>
+        `<span onclick="switchSubView('${it.k}')" style="cursor:pointer;" class="st-pill ${conf[it.k] ? 'done' : ''}">${conf[it.k] ? '✅' : '⏳'} ${it.label}</span>`
+      ).join('');
+
       const box = document.getElementById('ledgerContainer');
       const titleEl = document.getElementById('ledgerSectionTitle');
 
+      const laborTable = `<table><thead><tr><th>${isAr ? 'البدء' : 'Start'}</th><th>${isAr ? 'الاسم' : 'Name'}</th><th>${isAr ? 'العنوان' : 'Address'}</th><th>${isAr ? 'النطاق' : 'Scope'}</th><th>${isAr ? 'الحضور' : 'Status'}</th><th>${isAr ? 'ساعات' : 'Hrs'}</th><th>${isAr ? 'يومية' : 'Daily'}</th><th>${isAr ? 'الإجمالي' : 'Total'}</th><th class="no-print"></th></tr></thead><tbody>` +
+        labor.map(x => {
+          const isPres = (x.attendance || 'Present') === 'Present';
+          return `<tr><td>${x.start_date || x.work_date || '-'}</td><td><b>${x.worker_name}</b></td><td>${x.address || '-'}</td><td>${x.scope_of_work || 'General'}</td><td><button onclick="toggleAttendance('${x.id}','${x.attendance || 'Present'}')" class="att-badge ${isPres ? 'att-present' : 'att-absent'}">${isPres ? (isAr ? 'حاضر' : 'Present') : (isAr ? 'غائب' : 'Absent')}</button></td><td>${x.work_hours || 8}h</td><td>$${Number(x.daily_rate || 0).toLocaleString()}</td><td class="red">$${Number(x.total_cost || 0).toLocaleString()}</td><td class="no-print"><button class="act-btn act-edit" onclick="editRow('labor','${x.id}',${x.daily_rate || x.total_cost},'${String(x.worker_name).replace(/'/g, '')}')">✎</button><button class="act-btn act-del" onclick="deleteRow('labor','${x.id}')">🗑️</button></td></tr>`;
+        }).join('') + `</tbody></table>`;
+
+      const subTable = `<table><thead><tr><th>${isAr ? 'نطاق العمل' : 'Scope'}</th><th>${isAr ? 'البدء' : 'Start'}</th><th>${isAr ? 'الانتهاء' : 'Finish'}</th><th>${isAr ? 'الاسم' : 'Name'}</th><th>${isAr ? 'العنوان' : 'Address'}</th><th>${isAr ? 'الدفعة' : 'Payment'}</th><th class="no-print"></th></tr></thead><tbody>` +
+        subs.map(x => `<tr><td><b>${x.scope_of_work || 'General'}</b></td><td>${x.start_date || '-'}</td><td>${x.finish_date || '-'}</td><td>${x.name}</td><td>${x.address || '-'}</td><td class="red">$${Number(x.amount || 0).toLocaleString()}</td><td class="no-print"><button class="act-btn act-edit" onclick="editRow('subcontractors','${x.id}',${x.amount},'${String(x.name).replace(/'/g, '')}')">✎</button><button class="act-btn act-del" onclick="deleteRow('subcontractors','${x.id}')">🗑️</button></td></tr>`).join('') + `</tbody></table>`;
+
+      const matTable = `<table><thead><tr><th>${isAr ? 'التاريخ' : 'Date'}</th><th>${isAr ? 'نطاق العمل' : 'Scope'}</th><th>${isAr ? 'التفاصيل' : 'Details'}</th><th>${isAr ? 'المبلغ' : 'Amount'}</th><th class="no-print"></th></tr></thead><tbody>` +
+        matList.map(x => `<tr><td>${x.expense_date || '-'}</td><td><b>${x.scope_of_work || 'General'}</b></td><td>${x.description || '-'}</td><td class="red">$${Number(x.amount || 0).toLocaleString()}</td><td class="no-print"><button class="act-btn act-edit" onclick="editRow('expenses','${x.id}',${x.amount},'${String(x.description).replace(/'/g, '')}')">✎</button><button class="act-btn act-del" onclick="deleteRow('expenses','${x.id}')">🗑️</button></td></tr>`).join('') + `</tbody></table>`;
+
+      const supTable = `<table><thead><tr><th>${isAr ? 'التاريخ' : 'Date'}</th><th>${isAr ? 'نطاق العمل' : 'Scope'}</th><th>${isAr ? 'التفاصيل' : 'Details'}</th><th>${isAr ? 'المبلغ' : 'Amount'}</th><th class="no-print"></th></tr></thead><tbody>` +
+        supList.map(x => `<tr><td>${x.expense_date || '-'}</td><td><b>${x.scope_of_work || 'General'}</b></td><td>${x.description || '-'}</td><td class="red">$${Number(x.amount || 0).toLocaleString()}</td><td class="no-print"><button class="act-btn act-edit" onclick="editRow('expenses','${x.id}',${x.amount},'${String(x.description).replace(/'/g, '')}')">✎</button><button class="act-btn act-del" onclick="deleteRow('expenses','${x.id}')">🗑️</button></td></tr>`).join('') + `</tbody></table>`;
+
       if (currentSubView === 'labor') {
         titleEl.innerText = isAr ? `👷 سجل العمالة اليومي (الإجمالي: $${lVal.toLocaleString()})` : `👷 Daily Labor Roster (Total: $${lVal.toLocaleString()})`;
-        box.innerHTML = `<table><thead><tr><th>${isAr ? 'البدء' : 'Start'}</th><th>${isAr ? 'الاسم' : 'Name'}</th><th>${isAr ? 'العنوان' : 'Address'}</th><th>${isAr ? 'النطاق' : 'Scope'}</th><th>${isAr ? 'الحضور' : 'Status'}</th><th>${isAr ? 'ساعات' : 'Hrs'}</th><th>${isAr ? 'يومية' : 'Daily'}</th><th>${isAr ? 'الإجمالي' : 'Total'}</th><th class="no-print"></th></tr></thead><tbody>` +
-          labor.map(x => {
-            const isPres = (x.attendance || 'Present') === 'Present';
-            return `<tr><td>${x.start_date || x.work_date || '-'}</td><td><b>${x.worker_name}</b></td><td>${x.address || '-'}</td><td>${x.scope_of_work || 'General'}</td><td><button onclick="toggleAttendance('${x.id}','${x.attendance || 'Present'}')" class="att-badge ${isPres ? 'att-present' : 'att-absent'}">${isPres ? (isAr ? 'حاضر' : 'Present') : (isAr ? 'غائب' : 'Absent')}</button></td><td>${x.work_hours || 8}h</td><td>$${Number(x.daily_rate || 0).toLocaleString()}</td><td class="red">$${Number(x.total_cost || 0).toLocaleString()}</td><td class="no-print"><button class="act-btn act-edit" onclick="editRow('labor','${x.id}',${x.total_cost},'${String(x.worker_name).replace(/'/g, '')}')">✎</button><button class="act-btn act-del" onclick="deleteRow('labor','${x.id}')">🗑️</button></td></tr>`;
-          }).join('') + `</tbody></table>`;
+        box.innerHTML = laborTable;
       } else if (currentSubView === 'sub') {
         titleEl.innerText = isAr ? `🏗️ المقاولون الثانويون (الإجمالي: $${sVal.toLocaleString()})` : `🏗️ Subcontractors (Total: $${sVal.toLocaleString()})`;
-        box.innerHTML = `<table><thead><tr><th>${isAr ? 'نطاق العمل' : 'Scope'}</th><th>${isAr ? 'البدء' : 'Start'}</th><th>${isAr ? 'الانتهاء' : 'Finish'}</th><th>${isAr ? 'الاسم' : 'Name'}</th><th>${isAr ? 'العنوان' : 'Address'}</th><th>${isAr ? 'الدفعة' : 'Payment'}</th><th class="no-print"></th></tr></thead><tbody>` +
-          subs.map(x => `<tr><td><b>${x.scope_of_work || 'General'}</b></td><td>${x.start_date || '-'}</td><td>${x.finish_date || '-'}</td><td>${x.name}</td><td>${x.address || '-'}</td><td class="red">$${Number(x.amount || 0).toLocaleString()}</td><td class="no-print"><button class="act-btn act-del" onclick="deleteRow('subcontractors','${x.id}')">🗑️</button></td></tr>`).join('') + `</tbody></table>`;
-      } else if (currentSubView === 'mat' || currentSubView === 'sup') {
-        const list = currentSubView === 'mat' ? matList : supList;
-        const tot = currentSubView === 'mat' ? mVal : supVal;
-        titleEl.innerText = currentSubView === 'mat' ? (isAr ? `🧱 المواد حسب نطاق العمل (الإجمالي: $${tot.toLocaleString()})` : `🧱 Materials by Scope (Total: $${tot.toLocaleString()})`) : (isAr ? `🚚 الموردون (الإجمالي: $${tot.toLocaleString()})` : `🚚 Suppliers (Total: $${tot.toLocaleString()})`);
-        box.innerHTML = `<table><thead><tr><th>${isAr ? 'التاريخ' : 'Date'}</th><th>${isAr ? 'نطاق العمل' : 'Scope'}</th><th>${isAr ? 'التفاصيل' : 'Details'}</th><th>${isAr ? 'المبلغ' : 'Amount'}</th><th class="no-print"></th></tr></thead><tbody>` +
-          list.map(x => `<tr><td>${x.expense_date || '-'}</td><td><b>${x.scope_of_work || 'General'}</b></td><td>${x.description || '-'}</td><td class="red">$${Number(x.amount || 0).toLocaleString()}</td><td class="no-print"><button class="act-btn act-edit" onclick="editRow('expenses','${x.id}',${x.amount},'${String(x.description).replace(/'/g, '')}')">✎</button><button class="act-btn act-del" onclick="deleteRow('expenses','${x.id}')">🗑️</button></td></tr>`).join('') + `</tbody></table>`;
+        box.innerHTML = subTable;
+      } else if (currentSubView === 'mat') {
+        titleEl.innerText = isAr ? `🧱 المواد حسب نطاق العمل (الإجمالي: $${mVal.toLocaleString()})` : `🧱 Materials by Scope (Total: $${mVal.toLocaleString()})`;
+        box.innerHTML = matTable;
+      } else if (currentSubView === 'sup') {
+        titleEl.innerText = isAr ? `🚚 الموردون (الإجمالي: $${supVal.toLocaleString()})` : `🚚 Suppliers (Total: $${supVal.toLocaleString()})`;
+        box.innerHTML = supTable;
+      } else if (currentSubView === 'pdf') {
+        titleEl.innerHTML = `<button onclick="exportZoomablePdf()" class="btn-confirm-page" style="background:#0f172a; font-size:15px;">🖨️ ${isAr ? 'تصدير / طباعة التقرير الكامل PDF' : 'Export / Print Full Multi-Page PDF'}</button>`;
+        const p1 = `<div class="pdf-page-block">${buildPdfHeaderHtml(ap, isAll, isAr ? 'صفحة 1: الملخص المالي' : 'Page 1: Financial Summary', rate, cVal)}` +
+          `<table><tbody>` +
+          `<tr><td><b>${isAr ? 'قيمة العقد' : 'Contract Value'}</b></td><td>$${cVal.toLocaleString()}</td><td>${Math.round(cVal * rate).toLocaleString()} L.L.</td></tr>` +
+          `<tr><td><b>${isAr ? 'الدفعات المقبوضة' : 'Client Payments'}</b></td><td class="green">$${pVal.toLocaleString()}</td><td>${Math.round(pVal * rate).toLocaleString()} L.L.</td></tr>` +
+          `<tr><td><b>${isAr ? 'إجمالي العمالة' : 'Total Labor'}</b></td><td class="red">$${lVal.toLocaleString()}</td><td>${Math.round(lVal * rate).toLocaleString()} L.L.</td></tr>` +
+          `<tr><td><b>${isAr ? 'إجمالي المقاولين' : 'Total Subcontractors'}</b></td><td class="red">$${sVal.toLocaleString()}</td><td>${Math.round(sVal * rate).toLocaleString()} L.L.</td></tr>` +
+          `<tr><td><b>${isAr ? 'إجمالي المواد' : 'Total Materials'}</b></td><td class="red">$${mVal.toLocaleString()}</td><td>${Math.round(mVal * rate).toLocaleString()} L.L.</td></tr>` +
+          `<tr><td><b>${isAr ? 'إجمالي الموردين' : 'Total Suppliers'}</b></td><td class="red">$${supVal.toLocaleString()}</td><td>${Math.round(supVal * rate).toLocaleString()} L.L.</td></tr>` +
+          `<tr><td><b>${isAr ? 'مصاريف عامة' : 'General Expenses'}</b></td><td class="red">$${gVal.toLocaleString()}</td><td>${Math.round(gVal * rate).toLocaleString()} L.L.</td></tr>` +
+          `<tr style="background:#fffbeb;"><td><b>${isAr ? 'صافي الرصيد' : 'Net Balance'}</b></td><td><b>$${netVal.toLocaleString()}</b></td><td><b>${Math.round(netVal * rate).toLocaleString()} L.L.</b></td></tr>` +
+          `</tbody></table></div>`;
+        const p2 = `<div class="pdf-page-block">${buildPdfHeaderHtml(ap, isAll, isAr ? `صفحة 2: سجل العمالة ($${lVal.toLocaleString()})` : `Page 2: Labor Roster ($${lVal.toLocaleString()})`, rate, cVal)}${laborTable}</div>`;
+        const p3 = `<div class="pdf-page-block">${buildPdfHeaderHtml(ap, isAll, isAr ? `صفحة 3: المقاولون الثانويون ($${sVal.toLocaleString()})` : `Page 3: Subcontractors ($${sVal.toLocaleString()})`, rate, cVal)}${subTable}</div>`;
+        const p4 = `<div class="pdf-page-block">${buildPdfHeaderHtml(ap, isAll, isAr ? `صفحة 4: المواد والموردون ($${(mVal + supVal).toLocaleString()})` : `Page 4: Materials & Suppliers ($${(mVal + supVal).toLocaleString()})`, rate, cVal)}<h4 style="margin:8px 0;">🧱 ${isAr ? 'المواد' : 'Materials'} ($${mVal.toLocaleString()})</h4>${matTable}<h4 style="margin:14px 0 8px;">🚚 ${isAr ? 'الموردون' : 'Suppliers'} ($${supVal.toLocaleString()})</h4>${supTable}</div>`;
+        box.innerHTML = p1 + p2 + p3 + p4;
       } else {
         titleEl.innerText = isAr ? 'سجل العمليات المالية الشامل' : 'Complete Financial Ledger';
         const rows = new Array().concat(
