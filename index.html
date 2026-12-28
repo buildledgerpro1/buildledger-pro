@@ -882,12 +882,19 @@ function cancelConfirm() { pendingAction = null; document.getElementById('confir
     async function editRow(tbl, id, oldAmt, oldDesc) {
       const newAmt = prompt(currentLang === 'ar' ? 'المبلغ الجديد ($):' : 'New Amount ($):', oldAmt);
       if (newAmt === null) return;
-      const newDesc = prompt(currentLang === 'ar' ? 'التفاصيل:' : 'Details:', oldDesc);
+      const newDesc = prompt(currentLang === 'ar' ? 'الاسم / التفاصيل:' : 'Name / Details:', oldDesc);
       if (newDesc === null) return;
-      const payload = tbl === 'labor' ? { total_cost: Number(newAmt), role: newDesc } : (tbl === 'client_payments' ? { amount: Number(newAmt), notes: newDesc } : { amount: Number(newAmt), description: newDesc });
+      const payload = tbl === 'labor'
+        ? { daily_rate: Number(newAmt), worker_name: newDesc }
+        : (tbl === 'client_payments'
+          ? { amount: Number(newAmt), notes: newDesc }
+          : (tbl === 'subcontractors'
+            ? { amount: Number(newAmt), name: newDesc }
+            : { amount: Number(newAmt), description: newDesc }));
       await sb.from(tbl).update(payload).eq('id', id);
       loadDashboard();
     }
+
 
        function switchSubView(view) {
       currentSubView = view;
