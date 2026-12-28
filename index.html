@@ -173,15 +173,18 @@
     const WHISH_PHONE = "+961 70 434 714";
   </script>
 
-  <header class="no-print">
-    <div class="brand"><span class="badge">BL</span><span>BuildLedger Pro</span></div>
-  <div class="nav-btns" style="display:flex; align-items:center; gap:6px; flex-wrap:nowrap;">
-  <button id="finalConfirmProjBtn" onclick="finalConfirmActiveProject()" class="btn-lang hidden no-print" style="background:#d97706; color:#fff; border-color:#d97706; white-space:nowrap;"></button>
-  <button onclick="syncNow()" id="syncBtn" class="btn-lang hidden" style="background:#059669; color:#fff; border-color:#059669; white-space:nowrap;" data-ar="☁️ حفظ ومزامنة" data-en="☁️ Save & Sync">☁️ Save & Sync</button>
-  <button onclick="logout()" id="logoutBtn" class="btn-logout hidden" style="white-space:nowrap;" data-ar="خروج" data-en="Logout">خروج</button>
-</div>
-
+  <header class="no-print" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:10px 14px;">
+    <div class="brand" style="display:flex; align-items:center; gap:8px; white-space:nowrap;">
+      <span class="badge" style="font-size:15px; padding:5px 9px;">BL</span>
+      <span style="font-size:clamp(18px, 2.5vw, 24px); font-weight:900; letter-spacing:-0.3px;">BuildLedger Pro</span>
+    </div>
+    <div class="nav-btns" style="display:flex; align-items:center; gap:6px; flex-wrap:nowrap; max-width:100%;">
+      <button id="finalConfirmProjBtn" onclick="finalConfirmActiveProject()" class="btn-lang hidden no-print" style="background:#d97706; color:#fff; border-color:#d97706; white-space:nowrap; font-size:12px; padding:6px 10px;"></button>
+      <button onclick="syncNow()" id="syncBtn" class="btn-lang hidden" style="background:#059669; color:#fff; border-color:#059669; white-space:nowrap; font-size:12px; padding:6px 10px;" data-ar="☁️ حفظ ومزامنة" data-en="☁️ Save & Sync">☁️ Save & Sync</button>
+      <button onclick="logout()" id="logoutBtn" class="btn-logout hidden" style="white-space:nowrap; font-size:12px; padding:6px 10px;" data-ar="خروج" data-en="Logout">خروج</button>
+    </div>
   </header>
+
 
   <main id="authScreen" class="card auth-box no-print">
     <h2 class="title" data-ar="تسجيل الدخول إلى BuildLedger Pro" data-en="Sign In to BuildLedger Pro">تسجيل الدخول إلى BuildLedger Pro</h2>
@@ -1439,9 +1442,10 @@ function cancelConfirm() { pendingAction = null; document.getElementById('confir
         } else {
           btn.classList.remove('hidden');
           const isDone = !!finalConfirmedProjects[String(selId)];
-          btn.innerText = isDone
-            ? (isAr ? '🔒 تم التأكيد النهائي للمشروع' : '🔒 Project Final Confirmed')
-            : (isAr ? '✅ تأكيد نهائي للمشروع (لفتح مشروع جديد)' : '✅ Final Confirm Project');
+               btn.innerText = isDone
+            ? (isAr ? '🔒 مؤكد نهائياً' : '🔒 Confirmed')
+            : (isAr ? '✅ تأكيد نهائي' : '✅ Final Confirm');
+
           btn.style.background = isDone ? '#059669' : '#d97706';
         }
       }
