@@ -346,7 +346,10 @@
 
   <script>
     let sb = null, currentLang = 'ar', currentUser = null, pendingAction = null, ttsEnabled = true;
-    let allProjects = new Array(), archivedProjects = new Array(), allExpenses = new Array(), allLabor = new Array(), allPayments = new Array();
+        let allProjects = new Array(), archivedProjects = new Array(), allExpenses = new Array(), allLabor = new Array(), allPayments = new Array(), allSubs = new Array();
+    let currentSubView = 'all', qmState = null;
+
+
     let mediaRecorder = null, audioChunks = new Array(), isRecording = false, currentAudioEl = null;
 
     const savedRate = localStorage.getItem('bl_lbp_rate');
@@ -878,11 +881,147 @@ function cancelConfirm() { pendingAction = null; document.getElementById('confir
       loadDashboard();
     }
 
+       function switchSubView(view) {
+      currentSubView = view;
+      const map = { all: 'subBtnAll', labor: 'subBtnLabor', sub: 'subBtnSub', mat: 'subBtnMat', sup: 'subBtnSup' };
+      Object.keys(map).forEach(k => {
+        const el = document.getElementById(map[k]);
+        if (el) el.classList.toggle('active', k === view);
+      });
+      renderFilteredView();
+    }
+
+    function openQuickModal(type, op) {
+      const selId = document.getElementById('activeProjectSelect').value;
+      if ((!selId || selId === 'ALL') && type !== 'contract') {
+        alert(currentLang === 'ar' ? 'اختر مشروعاً محدداً من القائمة أولاً!' : 'Select a specific project from the dropdown first!');
+        return;
+      }
+      qmState = { type, op, projectId: selId === 'ALL' ? (allProjects.at(0)?.id || null) : selId };
+      if (!qmState.projectId) { alert(currentLang === 'ar' ? 'أنشئ مشروعاً أولاً!' : 'Create a project first!'); return; }
+
+      const isAr = currentLang === 'ar';
+      const titles = {
+        contract: op === 'add' ? (isAr ? '➕ إضافة إلى قيمة العقد' : '➕ Add to Contract Value') : (isAr ? '➖ خصم من قيمة العقد' : '➖ Deduct from Contract'),
+        payment: op === 'add' ? (isAr ? '➕ إضافة دفعة عميل' : '➕ Add Client Payment') : (isAr ? '➖ خصم من دفعة عميل' : '➖ Deduct Client Payment'),
+        labor: op === 'add' ? (isAr ? '👷 إضافة سجل عامل' : '👷 Add Labor Entry') : (isAr ? '➖ خصم من العمالة' : '➖ Deduct Labor Payment'),
+        sub: op === 'add' ? (isAr ? '🏗️ إضافة مقاول ثانوي' : '🏗️ Add Subcontractor') : (isAr ? '➖ خصم من مقاول ثانوي' : '➖ Deduct Subcontractor'),
+        mat: op === 'add' ? (isAr ? '🧱 إضافة مواد بناء' : '🧱 Add Materials') : (isAr ? '➖ مرتجع / خصم مواد' : '➖ Deduct / Return Materials'),
+        sup: op === 'add' ? (isAr ? '🚚 إضافة دفعة مورد' : '🚚 Add Supplier Entry') : (isAr ? '➖ خصم من مورد' : '➖ Deduct Supplier'),
+        expense: op === 'add' ? (isAr ? '💸 إضافة مصروف عام' : '💸 Add General Expense') : (isAr ? '➖ خصم مصروف' : '➖ Deduct Expense')
+      };
+      document.getElementById('qmTitle').innerText = titles[type] || '';
+
+      const today = new Date().toISOString().split('T').at(0);
+      const scopeHtml = `
+        <select id="qmScope">
+          <option value="General">${isAr ? 'نطاق العمل: عام' : 'Scope: General'}</option>
+          <option value="Excavation">${isAr ? 'حفريات' : 'Excavation'}</option>
+          <option value="Concrete">${isAr ? 'باطون وحديد' : 'Concrete & Steel'}</option>
+          <option value="Masonry">${isAr ? 'بناء وتلبيس' : 'Masonry & Plaster'}</option>
+          <option value="Electrical">${isAr ? 'كهرباء' : 'Electrical'}</option>
+          <option value="Plumbing">${isAr ? 'صحية' : 'Plumbing'}</option>
+          <option value="Finishing">${isAr ? 'تشطيبات ودهان' : 'Finishing & Paint'}</option>
+        </select>`;
+
+      let fields = '';
+      if (type === 'labor') {
+        fields = scopeHtml +
+          `<input id="qmStart" type="date" value="${today}" />` +
+          `<input id="qmName" type="text" placeholder="${isAr ? 'اسم العامل' : 'Worker Name'}" />` +
+          `<input id="qmAddr" type="text" placeholder="${isAr ? 'العنوان' : 'Address'}" />` +
+          `<select id="qmAtt"><option value="Present">${isAr ? 'حاضر (Present)' : 'Present'}</option><option value="Absent">${isAr ? 'غائب (Absent)' : 'Absent'}</option></select>` +
+          `<input id="qmHours" type="number" value="8" placeholder="${isAr ? 'ساعات العمل' : 'Work Hours'}" />` +
+          `<input id="qmAmt" type="number" placeholder="${isAr ? 'الأجر اليومي ($)' : 'Daily Payment ($)'}" />` +
+          `<input id="qmDays" type="number" value="1" placeholder="${isAr ? 'عدد الأيام' : 'Days Worked'}" />`;
+      } else if (type === 'sub') {
+        fields = scopeHtml +
+          `<input id="qmName" type="text" placeholder="${isAr ? 'اسم المقاول الثانوي' : 'Subcontractor Name'}" />` +
+          `<input id="qmAddr" type="text" placeholder="${isAr ? 'العنوان' : 'Address'}" />` +
+          `<input id="qmStart" type="date" value="${today}" />` +
+          `<input id="qmFinish" type="date" />` +
+          `<input id="qmAmt" type="number" placeholder="${isAr ? 'المبلغ ($)' : 'Payment Amount ($)'}" />` +
+          `<input id="qmDesc" type="text" placeholder="${isAr ? 'ملاحظات' : 'Notes'}" />`;
+      } else if (type === 'mat' || type === 'sup' || type === 'expense') {
+        fields = scopeHtml +
+          `<input id="qmDesc" type="text" placeholder="${isAr ? (type === 'sup' ? 'اسم المورد والتفاصيل' : 'اسم المادة / التفاصيل') : (type === 'sup' ? 'Supplier Name & Details' : 'Material / Item Details')}" />` +
+          `<input id="qmAmt" type="number" placeholder="${isAr ? 'المبلغ ($)' : 'Amount ($)'}" />`;
+      } else {
+        fields =
+          `<input id="qmAmt" type="number" placeholder="${isAr ? 'المبلغ ($)' : 'Amount ($)'}" />` +
+          `<input id="qmDesc" type="text" placeholder="${isAr ? 'ملاحظات / تفاصيل' : 'Notes / Details'}" />`;
+      }
+      document.getElementById('qmFields').innerHTML = fields;
+      document.getElementById('quickModal').classList.remove('hidden');
+    }
+
+    function closeQuickModal() { qmState = null; document.getElementById('quickModal').classList.add('hidden'); }
+
+    async function saveQuickModal() {
+      if (!qmState) return;
+      const { type, op, projectId } = qmState;
+      const sign = op === 'deduct' ? -1 : 1;
+      const rawAmt = Math.abs(Number(document.getElementById('qmAmt')?.value || 0));
+      if (!rawAmt && type !== 'labor') { alert(currentLang === 'ar' ? 'أدخل المبلغ' : 'Enter amount'); return; }
+      const signedAmt = sign * rawAmt;
+      const today = new Date().toISOString().split('T').at(0);
+      const scope = document.getElementById('qmScope')?.value || 'General';
+      const desc = document.getElementById('qmDesc')?.value.trim() || '';
+      let err = null;
+
+      if (type === 'contract') {
+        const proj = allProjects.find(p => String(p.id) === String(projectId));
+        const r = await sb.from('projects').update({ contract_value: Number(proj.contract_value || 0) + signedAmt }).eq('id', projectId);
+        err = r.error;
+      } else if (type === 'payment') {
+        const r = await sb.from('client_payments').insert({ user_id: currentUser.id, project_id: projectId, payment_date: today, amount: signedAmt, notes: desc || (op === 'deduct' ? 'Deduction' : 'Client Payment') });
+        err = r.error;
+      } else if (type === 'labor') {
+        const days = Number(document.getElementById('qmDays')?.value || 1);
+        const total = Number((signedAmt * days).toFixed(2));
+        const r = await sb.from('labor').insert({
+          user_id: currentUser.id, project_id: projectId, work_date: today,
+          start_date: document.getElementById('qmStart')?.value || today,
+          worker_name: document.getElementById('qmName')?.value.trim() || 'Worker',
+          address: document.getElementById('qmAddr')?.value.trim() || '',
+          attendance: document.getElementById('qmAtt')?.value || 'Present',
+          work_hours: Number(document.getElementById('qmHours')?.value || 8),
+          scope_of_work: scope, role: scope, daily_rate: signedAmt, days_worked: days, total_cost: total
+        });
+        err = r.error;
+      } else if (type === 'sub') {
+        const r = await sb.from('subcontractors').insert({
+          user_id: currentUser.id, project_id: projectId, scope_of_work: scope,
+          name: document.getElementById('qmName')?.value.trim() || 'Subcontractor',
+          address: document.getElementById('qmAddr')?.value.trim() || '',
+          start_date: document.getElementById('qmStart')?.value || today,
+          finish_date: document.getElementById('qmFinish')?.value || null,
+          amount: signedAmt, notes: desc
+        });
+        err = r.error;
+      } else {
+        const cat = type === 'mat' ? 'Materials' : (type === 'sup' ? 'Supplier' : 'General');
+        const r = await sb.from('expenses').insert({ user_id: currentUser.id, project_id: projectId, expense_date: today, category: cat, scope_of_work: scope, description: desc || cat, amount: signedAmt });
+        err = r.error;
+      }
+
+      if (err) { alert(err.message); return; }
+      closeQuickModal();
+      await loadDashboard();
+    }
+
+    async function toggleAttendance(id, curr) {
+      const next = curr === 'Present' ? 'Absent' : 'Present';
+      await sb.from('labor').update({ attendance: next }).eq('id', id);
+      loadDashboard();
+    }
+
     async function loadDashboard() {
       const rP = await sb.from('projects').select('*').order('created_at', { ascending: false });
       const rE = await sb.from('expenses').select('*').order('created_at', { ascending: false });
       const rL = await sb.from('labor').select('*').order('created_at', { ascending: false });
       const rC = await sb.from('client_payments').select('*').order('created_at', { ascending: false });
+      const rS = await sb.from('subcontractors').select('*').order('created_at', { ascending: false });
 
       const rawProjs = rP.data || new Array();
       allProjects = rawProjs.filter(p => !p.archived);
@@ -890,6 +1029,7 @@ function cancelConfirm() { pendingAction = null; document.getElementById('confir
       allExpenses = rE.data || new Array();
       allLabor = rL.data || new Array();
       allPayments = rC.data || new Array();
+      allSubs = rS.data || new Array();
 
       const sel = document.getElementById('activeProjectSelect');
       const prev = sel.value;
@@ -904,59 +1044,84 @@ function cancelConfirm() { pendingAction = null; document.getElementById('confir
     function renderFilteredView() {
       const selId = document.getElementById('activeProjectSelect').value;
       const isAll = !selId || selId === 'ALL';
+      const scopeFilter = document.getElementById('scopeFilterSelect')?.value || 'ALL';
       document.getElementById('archProjBtn').classList.toggle('hidden', isAll);
 
       const activeIds = new Set(allProjects.map(p => String(p.id)));
+      const byProj = arr => isAll ? arr.filter(x => activeIds.has(String(x.project_id))) : arr.filter(x => String(x.project_id) === String(selId));
+      const byScope = arr => scopeFilter === 'ALL' ? arr : arr.filter(x => (x.scope_of_work || 'General') === scopeFilter);
+
       const projects = isAll ? allProjects : allProjects.filter(p => String(p.id) === String(selId));
-      const expenses = isAll ? allExpenses.filter(x => activeIds.has(String(x.project_id))) : allExpenses.filter(x => String(x.project_id) === String(selId));
-      const labor = isAll ? allLabor.filter(x => activeIds.has(String(x.project_id))) : allLabor.filter(x => String(x.project_id) === String(selId));
-      const payments = isAll ? allPayments.filter(x => activeIds.has(String(x.project_id))) : allPayments.filter(x => String(x.project_id) === String(selId));
+      const expenses = byScope(byProj(allExpenses));
+      const labor = byScope(byProj(allLabor));
+      const payments = byProj(allPayments);
+      const subs = byScope(byProj(allSubs));
 
       const ap = projects.at(0);
       document.getElementById('bannerTitle').innerText = isAll ? (currentLang === 'ar' ? 'تقرير جميع المشاريع' : 'All Projects Summary') : (ap?.project_name || '');
       const locTxt = ap?.location ? ` | 📍 ${ap.location}` : '';
       const dateTxt = ap?.created_at ? ` | 📅 ${String(ap.created_at).split('T').at(0)}` : '';
-      document.getElementById('bannerClient').innerText = (!isAll && ap)
-        ? `${currentLang === 'ar' ? 'العميل: ' : 'Client: '}${ap.client_name || '-'}${locTxt}${dateTxt}`
-        : '';
-
+      document.getElementById('bannerClient').innerText = (!isAll && ap) ? `${currentLang === 'ar' ? 'العميل: ' : 'Client: '}${ap.client_name || '-'}${locTxt}${dateTxt}` : '';
       document.getElementById('bannerDate').innerText = new Date().toISOString().split('T').at(0);
 
       const rate = getRate();
       const sum = (arr, k) => arr.reduce((a, i) => a + Number(i[k] || 0), 0);
-      const cVal = sum(projects, 'contract_value'), pVal = sum(payments, 'amount'), costVal = sum(expenses, 'amount') + sum(labor, 'total_cost'), netVal = pVal - costVal;
+      const matList = expenses.filter(x => x.category === 'Materials');
+      const supList = expenses.filter(x => x.category === 'Supplier');
+      const genList = expenses.filter(x => x.category !== 'Materials' && x.category !== 'Supplier');
 
-      document.getElementById('kpiContract').innerText = `$${cVal.toLocaleString()}`;
-      document.getElementById('kpiContractLbp').innerText = `${Math.round(cVal * rate).toLocaleString()} L.L.`;
-      document.getElementById('kpiPayments').innerText = `$${pVal.toLocaleString()}`;
-      document.getElementById('kpiPaymentsLbp').innerText = `${Math.round(pVal * rate).toLocaleString()} L.L.`;
-      document.getElementById('kpiCosts').innerText = `$${costVal.toLocaleString()}`;
-      document.getElementById('kpiCostsLbp').innerText = `${Math.round(costVal * rate).toLocaleString()} L.L.`;
-      document.getElementById('kpiNet').innerText = `$${netVal.toLocaleString()}`;
-      document.getElementById('kpiNetLbp').innerText = `${Math.round(netVal * rate).toLocaleString()} L.L.`;
+      const cVal = sum(projects, 'contract_value'), pVal = sum(payments, 'amount');
+      const lVal = sum(labor, 'total_cost'), sVal = sum(subs, 'amount');
+      const mVal = sum(matList, 'amount'), supVal = sum(supList, 'amount'), gVal = sum(genList, 'amount');
+      const netVal = pVal - (lVal + sVal + mVal + supVal + gVal);
 
-      const rows = new Array().concat(
-        payments.map(x => {
-          const n = Number(x.amount || 0);
-          return { tbl: 'client_payments', id: x.id, date: x.payment_date, type: currentLang === 'ar' ? 'دفعة عميل' : 'Payment', desc: x.notes || '-', rawAmt: n, amt: `${n >= 0 ? '+' : '-'}$${Math.abs(n).toLocaleString()}`, cls: n >= 0 ? 'green' : 'red' };
-        }),
-        expenses.map(x => {
-          const n = Number(x.amount || 0);
-          return { tbl: 'expenses', id: x.id, date: x.expense_date, type: `${currentLang === 'ar' ? 'مصروف' : 'Expense'} / ${x.category}`, desc: x.description || '-', rawAmt: n, amt: `${n >= 0 ? '-' : '+'}$${Math.abs(n).toLocaleString()}`, cls: n >= 0 ? 'red' : 'green' };
-        }),
-        labor.map(x => {
-          const n = Number(x.total_cost || 0);
-          return { tbl: 'labor', id: x.id, date: x.work_date, type: `${currentLang === 'ar' ? 'عمالة' : 'Labor'} / ${x.worker_name}`, desc: `${x.role} (${x.days_worked}d)`, rawAmt: n, amt: `-$${Math.abs(n).toLocaleString()}`, cls: 'red' };
-        })
-      );
+      const setKpi = (id, lbpId, v) => {
+        document.getElementById(id).innerText = `$${v.toLocaleString()}`;
+        document.getElementById(lbpId).innerText = `${Math.round(v * rate).toLocaleString()} L.L.`;
+      };
+      setKpi('kpiContract', 'kpiContractLbp', cVal);
+      setKpi('kpiPayments', 'kpiPaymentsLbp', pVal);
+      setKpi('kpiLabor', 'kpiLaborLbp', lVal);
+      setKpi('kpiSub', 'kpiSubLbp', sVal);
+      setKpi('kpiMat', 'kpiMatLbp', mVal);
+      setKpi('kpiSup', 'kpiSupLbp', supVal);
+      setKpi('kpiCosts', 'kpiCostsLbp', gVal);
+      setKpi('kpiNet', 'kpiNetLbp', netVal);
 
-      const hDate = currentLang === 'ar' ? 'التاريخ' : 'Date', hType = currentLang === 'ar' ? 'النوع' : 'Type', hDesc = currentLang === 'ar' ? 'التفاصيل' : 'Details', hAmt = currentLang === 'ar' ? 'المبلغ' : 'Amount', hAct = currentLang === 'ar' ? 'إجراء' : 'Action';
-      const bodyHtml = rows.map(r =>
-        `<tr><td>${r.date || '-'}</td><td><b>${r.type}</b></td><td>${r.desc}</td><td class="${r.cls}">${r.amt}</td><td class="no-print"><button class="act-btn act-edit" onclick="editRow('${r.tbl}','${r.id}',${r.rawAmt},'${String(r.desc).replace(/'/g, '')}')">✎</button><button class="act-btn act-del" onclick="deleteRow('${r.tbl}','${r.id}')">🗑️</button></td></tr>`
-      ).join('');
-      document.getElementById('ledgerContainer').innerHTML =
-        `<table><thead><tr><th>${hDate}</th><th>${hType}</th><th>${hDesc}</th><th>${hAmt}</th><th class="no-print">${hAct}</th></tr></thead><tbody>${bodyHtml}</tbody></table>`;
+      const isAr = currentLang === 'ar';
+      const box = document.getElementById('ledgerContainer');
+      const titleEl = document.getElementById('ledgerSectionTitle');
+
+      if (currentSubView === 'labor') {
+        titleEl.innerText = isAr ? `👷 سجل العمالة اليومي (الإجمالي: $${lVal.toLocaleString()})` : `👷 Daily Labor Roster (Total: $${lVal.toLocaleString()})`;
+        box.innerHTML = `<table><thead><tr><th>${isAr ? 'البدء' : 'Start'}</th><th>${isAr ? 'الاسم' : 'Name'}</th><th>${isAr ? 'العنوان' : 'Address'}</th><th>${isAr ? 'النطاق' : 'Scope'}</th><th>${isAr ? 'الحضور' : 'Status'}</th><th>${isAr ? 'ساعات' : 'Hrs'}</th><th>${isAr ? 'يومية' : 'Daily'}</th><th>${isAr ? 'الإجمالي' : 'Total'}</th><th class="no-print"></th></tr></thead><tbody>` +
+          labor.map(x => {
+            const isPres = (x.attendance || 'Present') === 'Present';
+            return `<tr><td>${x.start_date || x.work_date || '-'}</td><td><b>${x.worker_name}</b></td><td>${x.address || '-'}</td><td>${x.scope_of_work || 'General'}</td><td><button onclick="toggleAttendance('${x.id}','${x.attendance || 'Present'}')" class="att-badge ${isPres ? 'att-present' : 'att-absent'}">${isPres ? (isAr ? 'حاضر' : 'Present') : (isAr ? 'غائب' : 'Absent')}</button></td><td>${x.work_hours || 8}h</td><td>$${Number(x.daily_rate || 0).toLocaleString()}</td><td class="red">$${Number(x.total_cost || 0).toLocaleString()}</td><td class="no-print"><button class="act-btn act-edit" onclick="editRow('labor','${x.id}',${x.total_cost},'${String(x.worker_name).replace(/'/g, '')}')">✎</button><button class="act-btn act-del" onclick="deleteRow('labor','${x.id}')">🗑️</button></td></tr>`;
+          }).join('') + `</tbody></table>`;
+      } else if (currentSubView === 'sub') {
+        titleEl.innerText = isAr ? `🏗️ المقاولون الثانويون (الإجمالي: $${sVal.toLocaleString()})` : `🏗️ Subcontractors (Total: $${sVal.toLocaleString()})`;
+        box.innerHTML = `<table><thead><tr><th>${isAr ? 'نطاق العمل' : 'Scope'}</th><th>${isAr ? 'البدء' : 'Start'}</th><th>${isAr ? 'الانتهاء' : 'Finish'}</th><th>${isAr ? 'الاسم' : 'Name'}</th><th>${isAr ? 'العنوان' : 'Address'}</th><th>${isAr ? 'الدفعة' : 'Payment'}</th><th class="no-print"></th></tr></thead><tbody>` +
+          subs.map(x => `<tr><td><b>${x.scope_of_work || 'General'}</b></td><td>${x.start_date || '-'}</td><td>${x.finish_date || '-'}</td><td>${x.name}</td><td>${x.address || '-'}</td><td class="red">$${Number(x.amount || 0).toLocaleString()}</td><td class="no-print"><button class="act-btn act-del" onclick="deleteRow('subcontractors','${x.id}')">🗑️</button></td></tr>`).join('') + `</tbody></table>`;
+      } else if (currentSubView === 'mat' || currentSubView === 'sup') {
+        const list = currentSubView === 'mat' ? matList : supList;
+        const tot = currentSubView === 'mat' ? mVal : supVal;
+        titleEl.innerText = currentSubView === 'mat' ? (isAr ? `🧱 المواد حسب نطاق العمل (الإجمالي: $${tot.toLocaleString()})` : `🧱 Materials by Scope (Total: $${tot.toLocaleString()})`) : (isAr ? `🚚 الموردون (الإجمالي: $${tot.toLocaleString()})` : `🚚 Suppliers (Total: $${tot.toLocaleString()})`);
+        box.innerHTML = `<table><thead><tr><th>${isAr ? 'التاريخ' : 'Date'}</th><th>${isAr ? 'نطاق العمل' : 'Scope'}</th><th>${isAr ? 'التفاصيل' : 'Details'}</th><th>${isAr ? 'المبلغ' : 'Amount'}</th><th class="no-print"></th></tr></thead><tbody>` +
+          list.map(x => `<tr><td>${x.expense_date || '-'}</td><td><b>${x.scope_of_work || 'General'}</b></td><td>${x.description || '-'}</td><td class="red">$${Number(x.amount || 0).toLocaleString()}</td><td class="no-print"><button class="act-btn act-edit" onclick="editRow('expenses','${x.id}',${x.amount},'${String(x.description).replace(/'/g, '')}')">✎</button><button class="act-btn act-del" onclick="deleteRow('expenses','${x.id}')">🗑️</button></td></tr>`).join('') + `</tbody></table>`;
+      } else {
+        titleEl.innerText = isAr ? 'سجل العمليات المالية الشامل' : 'Complete Financial Ledger';
+        const rows = new Array().concat(
+          payments.map(x => ({ tbl: 'client_payments', id: x.id, date: x.payment_date, type: isAr ? 'دفعة عميل' : 'Payment', desc: x.notes || '-', rawAmt: Number(x.amount || 0), amt: `${Number(x.amount || 0) >= 0 ? '+' : '-'}$${Math.abs(Number(x.amount || 0)).toLocaleString()}`, cls: Number(x.amount || 0) >= 0 ? 'green' : 'red' })),
+          subs.map(x => ({ tbl: 'subcontractors', id: x.id, date: x.start_date, type: `${isAr ? 'مقاول' : 'Sub'} / ${x.scope_of_work}`, desc: `${x.name} (${x.address || '-'})`, rawAmt: Number(x.amount || 0), amt: `-$${Math.abs(Number(x.amount || 0)).toLocaleString()}`, cls: 'red' })),
+          expenses.map(x => ({ tbl: 'expenses', id: x.id, date: x.expense_date, type: `${x.category} / ${x.scope_of_work || 'General'}`, desc: x.description || '-', rawAmt: Number(x.amount || 0), amt: `${Number(x.amount || 0) >= 0 ? '-' : '+'}$${Math.abs(Number(x.amount || 0)).toLocaleString()}`, cls: Number(x.amount || 0) >= 0 ? 'red' : 'green' })),
+          labor.map(x => ({ tbl: 'labor', id: x.id, date: x.start_date || x.work_date, type: `${isAr ? 'عمالة' : 'Labor'} / ${x.worker_name}`, desc: `${x.scope_of_work || 'General'} (${x.attendance || 'Present'}, ${x.work_hours || 8}h)`, rawAmt: Number(x.total_cost || 0), amt: `-$${Math.abs(Number(x.total_cost || 0)).toLocaleString()}`, cls: 'red' }))
+        );
+        box.innerHTML = `<table><thead><tr><th>${isAr ? 'التاريخ' : 'Date'}</th><th>${isAr ? 'النوع والنطاق' : 'Type & Scope'}</th><th>${isAr ? 'التفاصيل' : 'Details'}</th><th>${isAr ? 'المبلغ' : 'Amount'}</th><th class="no-print"></th></tr></thead><tbody>` +
+          rows.map(r => `<tr><td>${r.date || '-'}</td><td><b>${r.type}</b></td><td>${r.desc}</td><td class="${r.cls}">${r.amt}</td><td class="no-print"><button class="act-btn act-edit" onclick="editRow('${r.tbl}','${r.id}',${r.rawAmt},'${String(r.desc).replace(/'/g, '')}')">✎</button><button class="act-btn act-del" onclick="deleteRow('${r.tbl}','${r.id}')">🗑️</button></td></tr>`).join('') + `</tbody></table>`;
+      }
     }
+
 
   </script>
 </body>
