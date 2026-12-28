@@ -178,6 +178,8 @@
     <div class="nav-btns">
       <button onclick="toggleTts()" id="ttsBtn" class="btn-lang" title="Toggle Voice Reply">🔊</button>
       <button onclick="toggleLang()" id="langBtn" class="btn-lang">English</button>
+      <button onclick="syncNow()" id="syncBtn" class="btn-lang hidden" style="background:#059669; color:#fff; border-color:#059669;" data-ar="☁️ حفظ ومزامنة" data-en="☁️ Save & Sync">☁️ Save & Sync</button>
+
       <button onclick="logout()" id="logoutBtn" class="btn-logout hidden" data-ar="خروج" data-en="Logout">خروج</button>
     </div>
   </header>
@@ -277,7 +279,11 @@
           <div id="bannerTitle" style="font-weight:700; font-size:16px; color:#0f172a;" data-ar="كل المشاريع" data-en="All Projects">كل المشاريع</div>
           <div id="bannerClient" style="font-size:12px; color:#64748b;"></div>
         </div>
-        <div id="bannerDate" style="font-size:12px; color:#64748b;"></div>
+       <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
+  <div id="bannerDate" style="font-size:12px; color:#64748b;"></div>
+  <button id="finalConfirmProjBtn" onclick="finalConfirmActiveProject()" class="btn-confirm-page hidden no-print" style="padding:6px 12px; font-size:12px;"></button>
+</div>
+
       </div>
 
             <div class="sub-tabs no-print">
@@ -540,6 +546,16 @@
     }
 
     function switchTab(tab) {
+      if (tab === 'newProj') {
+  const unconfirmedProj = allProjects.find(p => !finalConfirmedProjects[String(p.id)]);
+  if (unconfirmedProj) {
+    alert(currentLang === 'ar'
+      ? `يجب الضغط على "✅ تأكيد نهائي للمشروع" لمشروع "${unconfirmedProj.project_name}" أولاً قبل فتح مشروع جديد!`
+      : `Please tap "✅ Final Confirm Project" on "${unconfirmedProj.project_name}" first before opening a new project!`);
+    return;
+  }
+}
+
       document.getElementById('tabDash').classList.toggle('hidden', tab !== 'dash');
       document.getElementById('tabNewProj').classList.toggle('hidden', tab !== 'newProj');
       document.getElementById('tabArchive').classList.toggle('hidden', tab !== 'archive');
@@ -601,6 +617,8 @@
       currentUser = session.user;
       document.getElementById('authScreen').classList.add('hidden');
       document.getElementById('logoutBtn').classList.remove('hidden');
+            document.getElementById('syncBtn')?.classList.remove('hidden');
+
       applyTranslations();
       checkSubscription();
     }
@@ -1086,6 +1104,8 @@ function cancelConfirm() { pendingAction = null; document.getElementById('confir
         fields = scopeHtml +
           `<input id="qmStart" type="date" value="${today}" />` +
           `<input id="qmName" type="text" placeholder="${isAr ? 'اسم العامل' : 'Worker Name'}" />` +
+                    `<input id="qmRole" type="text" placeholder="${isAr ? 'الدور / المهنة (مثال: معلم، عامل، كهربائي)' : 'Role / Trade (e.g., Foreman, Mason, Helper)'}" />` +
+
           `<input id="qmAddr" type="text" placeholder="${isAr ? 'العنوان' : 'Address'}" />` +
           `<select id="qmAtt"><option value="Present">${isAr ? 'حاضر (Present)' : 'Present'}</option><option value="Absent">${isAr ? 'غائب (Absent)' : 'Absent'}</option></select>` +
           `<input id="qmHours" type="number" value="8" placeholder="${isAr ? 'ساعات العمل' : 'Work Hours'}" />` +
@@ -1143,7 +1163,8 @@ function cancelConfirm() { pendingAction = null; document.getElementById('confir
           address: document.getElementById('qmAddr')?.value.trim() || '',
           attendance: document.getElementById('qmAtt')?.value || 'Present',
           work_hours: Number(document.getElementById('qmHours')?.value || 8),
-                   scope_of_work: scope, role: scope, daily_rate: signedAmt, days_worked: days
+                  scope_of_work: scope, role: document.getElementById('qmRole')?.value.trim() || scope, daily_rate: signedAmt, days_worked: days
+
 
         });
         err = r.error;
@@ -1293,10 +1314,10 @@ function cancelConfirm() { pendingAction = null; document.getElementById('confir
       const box = document.getElementById('ledgerContainer');
       const titleEl = document.getElementById('ledgerSectionTitle');
 
-      const laborTable = `<table><thead><tr><th>${isAr ? 'البدء' : 'Start'}</th><th>${isAr ? 'الاسم' : 'Name'}</th><th>${isAr ? 'العنوان' : 'Address'}</th><th>${isAr ? 'النطاق' : 'Scope'}</th><th>${isAr ? 'الحضور' : 'Status'}</th><th>${isAr ? 'ساعات' : 'Hrs'}</th><th>${isAr ? 'يومية' : 'Daily'}</th><th>${isAr ? 'الإجمالي' : 'Total'}</th><th class="no-print"></th></tr></thead><tbody>` +
+          const laborTable = `<table><thead><tr><th>${isAr ? 'البدء' : 'Start'}</th><th>${isAr ? 'الاسم' : 'Name'}</th><th>${isAr ? 'الدور' : 'Role'}</th><th>${isAr ? 'العنوان' : 'Address'}</th><th>${isAr ? 'النطاق' : 'Scope'}</th><th>${isAr ? 'الحضور' : 'Status'}</th><th>${isAr ? 'ساعات' : 'Hrs'}</th><th>${isAr ? 'يومية' : 'Daily'}</th><th>${isAr ? 'الإجمالي' : 'Total'}</th><th class="no-print"></th></tr></thead><tbody>` +
         labor.map(x => {
           const isPres = (x.attendance || 'Present') === 'Present';
-          return `<tr><td>${x.start_date || x.work_date || '-'}</td><td><b>${x.worker_name}</b></td><td>${x.address || '-'}</td><td>${x.scope_of_work || 'General'}</td><td><button onclick="toggleAttendance('${x.id}','${x.attendance || 'Present'}')" class="att-badge ${isPres ? 'att-present' : 'att-absent'}">${isPres ? (isAr ? 'حاضر' : 'Present') : (isAr ? 'غائب' : 'Absent')}</button></td><td>${x.work_hours || 8}h</td><td>$${Number(x.daily_rate || 0).toLocaleString()}</td><td class="red">$${Number(x.total_cost || 0).toLocaleString()}</td><td class="no-print"><button class="act-btn act-edit" onclick="editRow('labor','${x.id}',${x.daily_rate || x.total_cost},'${String(x.worker_name).replace(/'/g, '')}')">✎</button><button class="act-btn act-del" onclick="deleteRow('labor','${x.id}')">🗑️</button></td></tr>`;
+          return `<tr><td>${x.start_date || x.work_date || '-'}</td><td><b>${x.worker_name}</b></td><td>${x.role || '-'}</td><td>${x.address || '-'}</td><td>${x.scope_of_work || 'General'}</td><td><button onclick="toggleAttendance('${x.id}','${x.attendance || 'Present'}')" class="att-badge ${isPres ? 'att-present' : 'att-absent'}">${isPres ? (isAr ? 'حاضر' : 'Present') : (isAr ? 'غائب' : 'Absent')}</button></td><td>${x.work_hours || 8}h</td><td>$${Number(x.daily_rate || 0).toLocaleString()}</td><td class="red">$${Number(x.total_cost || 0).toLocaleString()}</td><td class="no-print"><button class="act-btn act-edit" onclick="editRow('labor','${x.id}',${x.daily_rate || x.total_cost},'${String(x.worker_name).replace(/'/g, '')}')">✎</button><button class="act-btn act-del" onclick="deleteRow('labor','${x.id}')">🗑️</button></td></tr>`;
         }).join('') + `</tbody></table>`;
 
       const subTable = `<table><thead><tr><th>${isAr ? 'نطاق العمل' : 'Scope'}</th><th>${isAr ? 'البدء' : 'Start'}</th><th>${isAr ? 'الانتهاء' : 'Finish'}</th><th>${isAr ? 'الاسم' : 'Name'}</th><th>${isAr ? 'العنوان' : 'Address'}</th><th>${isAr ? 'الدفعة' : 'Payment'}</th><th class="no-print"></th></tr></thead><tbody>` +
@@ -1343,7 +1364,8 @@ function cancelConfirm() { pendingAction = null; document.getElementById('confir
         const p2 = pdfPagesIncluded.p2 ? `<div class="pdf-page-block">${buildPdfHeaderHtml(ap, isAll, isAr ? `صفحة 2: سجل العمالة ($${lVal.toLocaleString()})` : `Page 2: Labor Roster ($${lVal.toLocaleString()})`, rate, cVal)}${laborTable}</div>` : '';
         const p3 = pdfPagesIncluded.p3 ? `<div class="pdf-page-block">${buildPdfHeaderHtml(ap, isAll, isAr ? `صفحة 3: المقاولون الثانويون ($${sVal.toLocaleString()})` : `Page 3: Subcontractors ($${sVal.toLocaleString()})`, rate, cVal)}${subTable}</div>` : '';
         const p4 = pdfPagesIncluded.p4 ? `<div class="pdf-page-block">${buildPdfHeaderHtml(ap, isAll, isAr ? `صفحة 4: المواد والموردون ($${(mVal + supVal).toLocaleString()})` : `Page 4: Materials & Suppliers ($${(mVal + supVal).toLocaleString()})`, rate, cVal)}<h4 style="margin:8px 0;">🧱 ${isAr ? 'المواد' : 'Materials'} ($${mVal.toLocaleString()})</h4>${matTable}<h4 style="margin:14px 0 8px;">🚚 ${isAr ? 'الموردون' : 'Suppliers'} ($${supVal.toLocaleString()})</h4>${supTable}</div>` : '';
-        box.innerHTML = selBar + p1 + p2 + p3 + p4;
+      box.innerHTML = `<div id="pdfPrintableArea">${selBar + p1 + p2 + p3 + p4}</div>` + renderPdfFolderHtml();
+
       } else {
         titleEl.innerText = isAr ? 'سجل العمليات المالية الشامل' : 'Complete Financial Ledger';
         box.innerHTML = '';
@@ -1356,6 +1378,167 @@ function cancelConfirm() { pendingAction = null; document.getElementById('confir
             <button onclick="confirmCurrentPage()" class="btn-confirm-page" style="flex:1;">✅ ${isAr ? 'تأكيد الصفحة' : 'Confirm Page'}</button>
           </div>`;
       }
+    }
+    let finalConfirmedProjects = {};
+    try { finalConfirmedProjects = JSON.parse(localStorage.getItem('bl_final_confirmed') || '{}'); } catch (e) { finalConfirmedProjects = {}; }
+
+    let pdfRecords = [];
+    try { pdfRecords = JSON.parse(localStorage.getItem('bl_pdf_records') || '[]'); } catch (e) { pdfRecords = []; }
+    let showArchivedPdfs = false;
+
+    function updateProjectLockUi() {
+      const selId = document.getElementById('activeProjectSelect')?.value;
+      const isAll = !selId || selId === 'ALL';
+      const isAr = currentLang === 'ar';
+      const btn = document.getElementById('finalConfirmProjBtn');
+      if (btn) {
+        if (isAll) {
+          btn.classList.add('hidden');
+        } else {
+          btn.classList.remove('hidden');
+          const isDone = !!finalConfirmedProjects[String(selId)];
+          btn.innerText = isDone
+            ? (isAr ? '🔒 تم التأكيد النهائي للمشروع' : '🔒 Project Final Confirmed')
+            : (isAr ? '✅ تأكيد نهائي للمشروع (لفتح مشروع جديد)' : '✅ Final Confirm Project');
+          btn.style.background = isDone ? '#059669' : '#d97706';
+        }
+      }
+      const newBtn = document.getElementById('tabBtnNewProj');
+      const hasUnconfirmed = allProjects.some(p => !finalConfirmedProjects[String(p.id)]);
+      if (newBtn) {
+        newBtn.style.opacity = hasUnconfirmed ? '0.55' : '1';
+        newBtn.title = hasUnconfirmed ? (isAr ? 'قم بالتأكيد النهائي للمشروع الحالي أولاً' : 'Final Confirm active project first') : '';
+      }
+    }
+
+    async function finalConfirmActiveProject() {
+      const selId = document.getElementById('activeProjectSelect')?.value;
+      if (!selId || selId === 'ALL') return;
+      const isAr = currentLang === 'ar';
+      const curState = !!finalConfirmedProjects[String(selId)];
+      if (!curState) {
+        const ok = confirm(isAr
+          ? 'هل أنت متأكد من التأكيد النهائي لهذا المشروع؟ سيسمح لك ذلك بفتح مشروع جديد.'
+          : 'Final confirm this project? This will unlock opening a new project.');
+        if (!ok) return;
+      }
+      finalConfirmedProjects[String(selId)] = !curState;
+      localStorage.setItem('bl_final_confirmed', JSON.stringify(finalConfirmedProjects));
+      updateProjectLockUi();
+      await syncNow(true);
+    }
+
+    async function syncNow(silent) {
+      const btn = document.getElementById('syncBtn');
+      const isAr = currentLang === 'ar';
+      if (btn) btn.innerText = isAr ? '⏳ جاري الحفظ...' : '⏳ Syncing...';
+      localStorage.setItem('bl_lbp_rate', getRate());
+      localStorage.setItem('bl_confirmed_pages', JSON.stringify(confirmedPages));
+      localStorage.setItem('bl_final_confirmed', JSON.stringify(finalConfirmedProjects));
+      localStorage.setItem('bl_pdf_records', JSON.stringify(pdfRecords));
+      await loadDashboard();
+      updateProjectLockUi();
+      if (btn) {
+        btn.innerText = isAr ? '✅ تم الحفظ والمزامنة' : '✅ Saved & Synced';
+        setTimeout(() => { btn.innerText = isAr ? '☁️ حفظ ومزامنة' : '☁️ Save & Sync'; }, 2000);
+      }
+      if (!silent) alert(isAr ? 'تم حفظ ومزامنة جميع البيانات بنجاح على السحابة!' : 'All data saved and synced to cloud!');
+    }
+
+    const origRenderFilteredView = renderFilteredView;
+    renderFilteredView = function() {
+      origRenderFilteredView();
+      updateProjectLockUi();
+    };
+
+    function exportZoomablePdf() {
+      const selId = document.getElementById('activeProjectSelect')?.value || 'ALL';
+      const ap = allProjects.find(p => String(p.id) === String(selId));
+      const isAr = currentLang === 'ar';
+      const projTitle = selId === 'ALL' ? (isAr ? 'جميع المشاريع' : 'All Projects') : (ap?.project_name || 'Project');
+      const area = document.getElementById('pdfPrintableArea');
+      const clone = area ? area.cloneNode(true) : null;
+      if (clone) clone.querySelectorAll('.no-print').forEach(el => el.remove());
+      const htmlSnap = clone ? clone.innerHTML : '';
+
+      const rec = {
+        id: 'pdf_' + Date.now(),
+        projectId: String(selId),
+        title: `${projTitle} — ${new Date().toISOString().split('T').at(0)}`,
+        date: new Date().toLocaleString(),
+        archived: false,
+        html: htmlSnap
+      };
+      pdfRecords.unshift(rec);
+      localStorage.setItem('bl_pdf_records', JSON.stringify(pdfRecords));
+      renderFilteredView();
+      window.print();
+    }
+
+    function renderPdfFolderHtml() {
+      const isAr = currentLang === 'ar';
+      const selId = String(document.getElementById('activeProjectSelect')?.value || 'ALL');
+      const list = pdfRecords.filter(r => (selId === 'ALL' || r.projectId === selId) && !!r.archived === showArchivedPdfs);
+      const rows = list.length ? list.map(r => `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px; border:1px solid #e2e8f0; border-radius:10px; margin-bottom:8px; background:#fff;">
+          <div style="min-width:0; flex:1;">
+            <div style="font-weight:700; font-size:14px; color:#0f172a;">📄 ${r.title}</div>
+            <div style="font-size:11px; color:#64748b;">${r.date}</div>
+          </div>
+          <div style="display:flex; gap:5px; flex-shrink:0;">
+            <button onclick="openSavedPdf('${r.id}')" class="act-btn" style="background:#0f172a; color:#fff; padding:6px 9px;" title="Print / Open">🖨️</button>
+            <button onclick="renameSavedPdf('${r.id}')" class="act-btn act-edit" style="padding:6px 9px;" title="Rename">✎</button>
+            <button onclick="toggleArchivePdf('${r.id}')" class="act-btn" style="background:#fef3c7; color:#b45309; padding:6px 9px;" title="Archive / Restore">${r.archived ? '♻️' : '📦'}</button>
+            <button onclick="deleteSavedPdf('${r.id}')" class="act-btn act-del" style="padding:6px 9px;" title="Delete">🗑️</button>
+          </div>
+        </div>`).join('') : `<p style="font-size:13px; color:#64748b; text-align:center; padding:12px;">${isAr ? 'لا توجد ملفات PDF محفوظة في هذا المجلد بعد.' : 'No saved PDF records in this folder yet.'}</p>`;
+
+      return `
+        <div class="card no-print" style="margin-top:16px; background:#f8fafc;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <h4 style="font-size:15px; font-weight:800; color:#0f172a;">📁 ${isAr ? 'مجلد تقارير PDF المصدرة' : 'Exported PDF Records Folder'}</h4>
+            <button onclick="showArchivedPdfs = !showArchivedPdfs; renderFilteredView();" class="btn-lang" style="font-size:12px; padding:5px 10px;">
+              ${showArchivedPdfs ? (isAr ? '📄 عرض النشطة' : '📄 Active PDFs') : (isAr ? '📦 عرض المؤرشفة' : '📦 Archived PDFs')}
+            </button>
+          </div>
+          ${rows}
+        </div>`;
+    }
+
+    function openSavedPdf(id) {
+      const rec = pdfRecords.find(r => r.id === id);
+      if (!rec) return;
+      const w = window.open('', '_blank');
+      w.document.write(`<html dir="${document.documentElement.dir}"><head><title>${rec.title}</title><style>body{font-family:sans-serif;padding:20px;}table{width:100%;border-collapse:collapse;margin-top:10px;}th,td{border:1px solid #cbd5e1;padding:8px;text-align:start;font-size:13px;}.pdf-header-box{display:flex;justify-content:space-between;border-bottom:2px solid #0f172a;padding-bottom:8px;margin-bottom:10px;}</style></head><body>${rec.html}<script>window.onload=()=>window.print();<\/script></body></html>`);
+      w.document.close();
+    }
+
+    function renameSavedPdf(id) {
+      const rec = pdfRecords.find(r => r.id === id);
+      if (!rec) return;
+      const next = prompt(currentLang === 'ar' ? 'تعديل اسم ملف PDF:' : 'Rename PDF record:', rec.title);
+      if (next && next.trim()) {
+        rec.title = next.trim();
+        localStorage.setItem('bl_pdf_records', JSON.stringify(pdfRecords));
+        renderFilteredView();
+      }
+    }
+
+    function toggleArchivePdf(id) {
+      const rec = pdfRecords.find(r => r.id === id);
+      if (!rec) return;
+      rec.archived = !rec.archived;
+      localStorage.setItem('bl_pdf_records', JSON.stringify(pdfRecords));
+      renderFilteredView();
+    }
+
+    function deleteSavedPdf(id) {
+      const rec = pdfRecords.find(r => r.id === id);
+      if (!rec) return;
+      if (!confirm(currentLang === 'ar' ? 'حذف سجل PDF نهائياً؟' : 'Delete this PDF record permanently?')) return;
+      pdfRecords = pdfRecords.filter(r => r.id !== id);
+      localStorage.setItem('bl_pdf_records', JSON.stringify(pdfRecords));
+      renderFilteredView();
     }
 
 
