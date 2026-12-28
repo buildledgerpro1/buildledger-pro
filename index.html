@@ -111,6 +111,13 @@
       .pdf-page-block:last-child { page-break-after: auto; break-after: auto; }
       .pdf-header-box { border: 2px solid #000 !important; background: #f1f5f9 !important; }
     }
+    .kpi { padding: 18px 16px; }
+    .kpi-label { font-size: 15px; font-weight: 800; }
+    .kpi-val { font-size: 24px; margin-top: 6px; }
+    .btn-plus, .btn-minus { width: 36px; height: 36px; border-radius: 9px; font-size: 20px; }
+    .sub-tabs { gap: 8px; margin-bottom: 16px; }
+    .sub-tab { padding: 12px 16px; border-radius: 10px; font-size: 15px; font-weight: 800; }
+    .st-pill { font-size: 14px; padding: 8px 14px; }
 
   </style>
 </head>
@@ -327,7 +334,7 @@
         </div>
       </div>
 
-      <div id="ledgerCard" class="card">
+   <div id="ledgerCard" class="card hidden">
         <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;" class="no-print">
           <h3 id="ledgerSectionTitle" style="font-size:16px; font-weight:700;" data-ar="سجل العمليات المالية" data-en="Financial Ledger">سجل العمليات المالية</h3>
           <div style="display:flex; gap:6px; align-items:center;">
@@ -926,6 +933,8 @@ function cancelConfirm() { pendingAction = null; document.getElementById('confir
       const isMain = view === 'all';
       const isPdf = view === 'pdf';
       document.getElementById('mainKpiSection').classList.toggle('hidden', !isMain);
+                document.getElementById('ledgerCard').classList.toggle('hidden', isMain);
+
       document.getElementById('pageStatusBar').classList.toggle('hidden', !isMain);
       document.getElementById('singlePageBar').classList.toggle('hidden', isMain);
       document.getElementById('confirmPageBtn').classList.toggle('hidden', isPdf);
