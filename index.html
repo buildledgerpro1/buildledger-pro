@@ -85,6 +85,19 @@
       th, td { padding: 10px 8px !important; border-bottom: 1px solid #94a3b8 !important; }
       th { background: #e2e8f0 !important; color: #000 !important; font-size: 14pt !important; }
     }
+        .kpi-head { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+    .pm-group { display: flex; gap: 4px; }
+    .btn-plus { background: #dcfce7; color: #166534; font-weight: 900; width: 28px; height: 28px; border-radius: 7px; font-size: 16px; display: inline-flex; align-items: center; justify-content: center; }
+    .btn-minus { background: #fee2e2; color: #991b1b; font-weight: 900; width: 28px; height: 28px; border-radius: 7px; font-size: 16px; display: inline-flex; align-items: center; justify-content: center; }
+    .sub-tabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 12px; padding-bottom: 4px; }
+    .sub-tab { background: #f8fafc; border: 1px solid #cbd5e1; color: #334155; padding: 7px 12px; border-radius: 8px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+    .sub-tab.active { background: #f59e0b; color: #0f172a; border-color: #f59e0b; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.6); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+    .modal-card { background: #fff; border-radius: 16px; padding: 20px; width: 100%; max-width: 460px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 40px rgba(0,0,0,0.25); }
+    .att-badge { padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 700; }
+    .att-present { background: #dcfce7; color: #166534; }
+    .att-absent { background: #fee2e2; color: #991b1b; }
+
   </style>
 </head>
 <body>
@@ -197,20 +210,120 @@
         <div id="bannerDate" style="font-size:12px; color:#64748b;"></div>
       </div>
 
+          <div class="sub-tabs no-print">
+        <button id="subBtnAll" onclick="switchSubView('all')" class="sub-tab active" data-ar="📋 الكل" data-en="📋 All Ledger">📋 الكل</button>
+        <button id="subBtnLabor" onclick="switchSubView('labor')" class="sub-tab" data-ar="👷 سجل العمالة" data-en="👷 Labor Roster">👷 سجل العمالة</button>
+        <button id="subBtnSub" onclick="switchSubView('sub')" class="sub-tab" data-ar="🏗️ المقاولون" data-en="🏗️ Subcontractors">🏗️ المقاولون</button>
+        <button id="subBtnMat" onclick="switchSubView('mat')" class="sub-tab" data-ar="🧱 المواد" data-en="🧱 Materials">🧱 المواد</button>
+        <button id="subBtnSup" onclick="switchSubView('sup')" class="sub-tab" data-ar="🚚 الموردون" data-en="🚚 Suppliers">🚚 الموردون</button>
+      </div>
+
       <div class="kpi-grid">
-        <div class="kpi"><p class="kpi-label" data-ar="قيمة العقود" data-en="Contract Value">قيمة العقود</p><p id="kpiContract" class="kpi-val">$0</p><p id="kpiContractLbp" class="kpi-sub">0 L.L.</p></div>
-        <div class="kpi"><p class="kpi-label" data-ar="الدفعات المقبوضة" data-en="Client Payments">الدفعات المقبوضة</p><p id="kpiPayments" class="kpi-val green">$0</p><p id="kpiPaymentsLbp" class="kpi-sub">0 L.L.</p></div>
-        <div class="kpi"><p class="kpi-label" data-ar="إجمالي المصاريف والعمالة" data-en="Expenses & Labor">إجمالي المصاريف والعمالة</p><p id="kpiCosts" class="kpi-val red">$0</p><p id="kpiCostsLbp" class="kpi-sub">0 L.L.</p></div>
-        <div class="kpi"><p class="kpi-label" data-ar="صافي الرصيد" data-en="Net Balance">صافي الرصيد</p><p id="kpiNet" class="kpi-val" style="color:#d97706;">$0</p><p id="kpiNetLbp" class="kpi-sub">0 L.L.</p></div>
+        <div class="kpi">
+          <div class="kpi-head">
+            <p class="kpi-label" data-ar="قيمة العقود" data-en="Contract Value">قيمة العقود</p>
+            <div class="pm-group no-print">
+              <button onclick="openQuickModal('contract','add')" class="btn-plus" title="Add">+</button>
+              <button onclick="openQuickModal('contract','deduct')" class="btn-minus" title="Deduct">-</button>
+            </div>
+          </div>
+          <p id="kpiContract" class="kpi-val">$0</p><p id="kpiContractLbp" class="kpi-sub">0 L.L.</p>
+        </div>
+
+        <div class="kpi">
+          <div class="kpi-head">
+            <p class="kpi-label" data-ar="الدفعات المقبوضة" data-en="Client Payments">الدفعات المقبوضة</p>
+            <div class="pm-group no-print">
+              <button onclick="openQuickModal('payment','add')" class="btn-plus" title="Add">+</button>
+              <button onclick="openQuickModal('payment','deduct')" class="btn-minus" title="Deduct">-</button>
+            </div>
+          </div>
+          <p id="kpiPayments" class="kpi-val green">$0</p><p id="kpiPaymentsLbp" class="kpi-sub">0 L.L.</p>
+        </div>
+
+        <div class="kpi">
+          <div class="kpi-head">
+            <p class="kpi-label" data-ar="العمالة" data-en="Labor Roster">العمالة</p>
+            <div class="pm-group no-print">
+              <button onclick="openQuickModal('labor','add')" class="btn-plus" title="Add">+</button>
+              <button onclick="openQuickModal('labor','deduct')" class="btn-minus" title="Deduct">-</button>
+            </div>
+          </div>
+          <p id="kpiLabor" class="kpi-val red">$0</p><p id="kpiLaborLbp" class="kpi-sub">0 L.L.</p>
+        </div>
+
+        <div class="kpi">
+          <div class="kpi-head">
+            <p class="kpi-label" data-ar="المقاولون" data-en="Subcontractors">المقاولون</p>
+            <div class="pm-group no-print">
+              <button onclick="openQuickModal('sub','add')" class="btn-plus" title="Add">+</button>
+              <button onclick="openQuickModal('sub','deduct')" class="btn-minus" title="Deduct">-</button>
+            </div>
+          </div>
+          <p id="kpiSub" class="kpi-val red">$0</p><p id="kpiSubLbp" class="kpi-sub">0 L.L.</p>
+        </div>
+
+        <div class="kpi">
+          <div class="kpi-head">
+            <p class="kpi-label" data-ar="المواد" data-en="Materials">المواد</p>
+            <div class="pm-group no-print">
+              <button onclick="openQuickModal('mat','add')" class="btn-plus" title="Add">+</button>
+              <button onclick="openQuickModal('mat','deduct')" class="btn-minus" title="Deduct">-</button>
+            </div>
+          </div>
+          <p id="kpiMat" class="kpi-val red">$0</p><p id="kpiMatLbp" class="kpi-sub">0 L.L.</p>
+        </div>
+
+        <div class="kpi">
+          <div class="kpi-head">
+            <p class="kpi-label" data-ar="الموردون" data-en="Suppliers">الموردون</p>
+            <div class="pm-group no-print">
+              <button onclick="openQuickModal('sup','add')" class="btn-plus" title="Add">+</button>
+              <button onclick="openQuickModal('sup','deduct')" class="btn-minus" title="Deduct">-</button>
+            </div>
+          </div>
+          <p id="kpiSup" class="kpi-val red">$0</p><p id="kpiSupLbp" class="kpi-sub">0 L.L.</p>
+        </div>
+
+        <div class="kpi">
+          <div class="kpi-head">
+            <p class="kpi-label" data-ar="مصاريف عامة" data-en="General Expenses">مصاريف عامة</p>
+            <div class="pm-group no-print">
+              <button onclick="openQuickModal('expense','add')" class="btn-plus" title="Add">+</button>
+              <button onclick="openQuickModal('expense','deduct')" class="btn-minus" title="Deduct">-</button>
+            </div>
+          </div>
+          <p id="kpiCosts" class="kpi-val red">$0</p><p id="kpiCostsLbp" class="kpi-sub">0 L.L.</p>
+        </div>
+
+        <div class="kpi">
+          <div class="kpi-head">
+            <p class="kpi-label" data-ar="صافي الرصيد" data-en="Net Balance">صافي الرصيد</p>
+          </div>
+          <p id="kpiNet" class="kpi-val" style="color:#d97706;">$0</p><p id="kpiNetLbp" class="kpi-sub">0 L.L.</p>
+        </div>
       </div>
 
       <div class="card">
-        <div style="display:flex; align-items:center; justify-content:space-between;">
-          <h3 style="font-size:16px; font-weight:700;" data-ar="سجل العمليات المالية" data-en="Financial Ledger">سجل العمليات المالية</h3>
-          <button onclick="exportZoomablePdf()" class="no-print btn-primary" style="width:auto; padding:9px 14px; font-size:13px; margin-bottom:0;" data-ar="📄 تصدير تقرير PDF" data-en="📄 Export PDF Report">📄 تصدير تقرير PDF</button>
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+          <h3 id="ledgerSectionTitle" style="font-size:16px; font-weight:700;" data-ar="سجل العمليات المالية" data-en="Financial Ledger">سجل العمليات المالية</h3>
+          <div style="display:flex; gap:6px; align-items:center;" class="no-print">
+            <select id="scopeFilterSelect" onchange="renderFilteredView()" style="width:auto; margin-bottom:0; padding:7px 10px; font-size:13px;">
+              <option value="ALL" data-ar="كل نطاقات العمل" data-en="All Scopes of Work">كل نطاقات العمل</option>
+              <option value="Excavation" data-ar="حفريات" data-en="Excavation">حفريات</option>
+              <option value="Concrete" data-ar="باطون وحديد" data-en="Concrete & Steel">باطون وحديد</option>
+              <option value="Masonry" data-ar="بناء وتلبيس" data-en="Masonry & Plaster">بناء وتلبيس</option>
+              <option value="Electrical" data-ar="كهرباء" data-en="Electrical">كهرباء</option>
+              <option value="Plumbing" data-ar="صحية" data-en="Plumbing">صحية</option>
+              <option value="Finishing" data-ar="تشطيبات ودهان" data-en="Finishing & Paint">تشطيبات ودهان</option>
+              <option value="General" data-ar="عام" data-en="General">عام</option>
+            </select>
+            <button onclick="exportZoomablePdf()" class="btn-primary" style="width:auto; padding:8px 14px; font-size:13px; margin-bottom:0;" data-ar="📄 طباعة PDF" data-en="📄 Print PDF">📄 طباعة PDF</button>
+          </div>
         </div>
         <div id="ledgerContainer" class="table-wrap"></div>
       </div>
+
 
       <div class="card no-print">
         <h3 style="font-size:15px; font-weight:700; margin-bottom:8px;" data-ar="خطة التطوير القادمة (Phases 2–4)" data-en="Upcoming Roadmap (Phases 2–4)">خطة التطوير القادمة (Phases 2–4)</h3>
@@ -220,6 +333,16 @@
       </div>
     </div>
   </section>
+  <div id="quickModal" class="modal-backdrop hidden no-print">
+    <div class="modal-card">
+      <h3 id="qmTitle" style="font-size:17px; font-weight:800; margin-bottom:12px;"></h3>
+      <div id="qmFields"></div>
+      <div class="confirm-actions">
+        <button onclick="saveQuickModal()" class="btn-save" data-ar="✅ حفظ" data-en="✅ Save">✅ حفظ</button>
+        <button onclick="closeQuickModal()" class="btn-cancel" data-ar="✖ إلغاء" data-en="✖ Cancel">✖ إلغاء</button>
+      </div>
+    </div>
+  </div>
 
   <script>
     let sb = null, currentLang = 'ar', currentUser = null, pendingAction = null, ttsEnabled = true;
