@@ -817,10 +817,16 @@ function cancelConfirm() { pendingAction = null; document.getElementById('confir
           work_date: today,
           worker_name: p.worker_name || 'Worker',
           role: (p.role || 'Labor') + lbpTag,
-          daily_rate: rate,
-          days_worked: days,
-          total_cost: Number((rate * days).toFixed(2))
-        });
+            const r = await sb.from('labor').insert({
+       user_id: currentUser.id,
+       project_id: projectId,
+       work_date: today,
+       worker_name: p.worker_name || 'Worker',
+       role: (p.role || 'Labor') + lbpTag,
+       daily_rate: rate,
+       days_worked: days
+     });
+
         dbErr = r.error;
       }
 
@@ -986,7 +992,8 @@ function cancelConfirm() { pendingAction = null; document.getElementById('confir
           address: document.getElementById('qmAddr')?.value.trim() || '',
           attendance: document.getElementById('qmAtt')?.value || 'Present',
           work_hours: Number(document.getElementById('qmHours')?.value || 8),
-          scope_of_work: scope, role: scope, daily_rate: signedAmt, days_worked: days, total_cost: total
+                   scope_of_work: scope, role: scope, daily_rate: signedAmt, days_worked: days
+
         });
         err = r.error;
       } else if (type === 'sub') {
