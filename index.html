@@ -1,4 +1,11 @@
-  <script>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>BuildLedger Pro</title>
+
+<script>
     (function() {
       const s = document.createElement('script');
       s.src = ['https://unpkg', 'com/@supabase/supabase-js@2'].join('.');
@@ -111,32 +118,31 @@
       .pdf-page-block:last-child { page-break-after: auto; break-after: auto; }
       .pdf-header-box { border: 2px solid #000 !important; background: #f1f5f9 !important; }
     }
-    .kpi { padding: 18px 16px; }
-    .kpi-label { font-size: 15px; font-weight: 800; }
-    .kpi-val { font-size: 24px; margin-top: 6px; }
-    .btn-plus, .btn-minus { width: 36px; height: 36px; border-radius: 9px; font-size: 20px; }
-    .sub-tabs { gap: 8px; margin-bottom: 16px; }
-    .sub-tab { padding: 12px 16px; border-radius: 10px; font-size: 15px; font-weight: 800; }
-    .st-pill { font-size: 14px; padding: 8px 14px; }
+      html { font-size: 17px; -webkit-text-size-adjust: 100%; }
+    body { font-size: 17px; line-height: 1.45; }
+    input, select, button { font-size: 17px !important; min-height: 48px; }
+    table { font-size: 16px; }
+    th, td { padding: 12px 10px; white-space: nowrap; }
     #appScreen { min-height: calc(100dvh - 64px); display: flex; flex-direction: column; }
     #tabDash { flex: 1; display: flex; flex-direction: column; }
-    .sub-tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px; overflow: visible; }
-    .sub-tab { width: 100%; min-height: 52px; padding: 14px 12px; border-radius: 12px; font-size: 16px; font-weight: 800; display: flex; align-items: center; justify-content: center; text-align: center; }
+    .sub-tabs { display: flex !important; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scroll-snap-type: x mandatory; gap: 10px; margin-bottom: 16px; padding: 4px 2px 10px; }
+    .sub-tabs::-webkit-scrollbar { height: 5px; }
+    .sub-tabs::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
+    .sub-tab { flex: 0 0 auto; scroll-snap-align: start; min-height: 54px; padding: 14px 22px; border-radius: 14px; font-size: 17px !important; font-weight: 800; white-space: nowrap; }
     .status-pills { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 16px; }
-    .st-pill { font-size: 14px; padding: 10px 12px; text-align: center; border-radius: 10px; }
-    #mainKpiSection.kpi-grid { flex: 1; gap: 12px; margin-bottom: 16px; }
-    .kpi { min-height: 118px; padding: 20px 16px; display: flex; flex-direction: column; justify-content: space-between; border-radius: 14px; }
-    .kpi-label { font-size: 16px; font-weight: 800; }
-    .kpi-val { font-size: 28px; margin-top: 8px; }
-    .kpi-sub { font-size: 13px; }
-    .btn-plus, .btn-minus { width: 42px; height: 42px; border-radius: 10px; font-size: 22px; }
-    #ledgerCard { flex: 1; min-height: 68dvh; display: flex; flex-direction: column; }
-    #ledgerContainer { flex: 1; }
-    .page-bar { padding: 14px 16px; min-height: 58px; }
-    .btn-back, .btn-confirm-page { min-height: 44px; padding: 10px 16px; font-size: 14px; }
-    @media (max-width: 640px) {
-      #mainKpiSection.kpi-grid { grid-template-columns: repeat(2, 1fr); }
-    }
+    .st-pill { font-size: 15px; font-weight: 800; padding: 10px 12px; text-align: center; border-radius: 10px; }
+    #mainKpiSection.kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr) !important; flex: 1; gap: 12px; margin-bottom: 18px; }
+    .kpi { min-height: 132px; padding: 18px 14px; display: flex; flex-direction: column; justify-content: space-between; border-radius: 16px; }
+    .kpi-label { font-size: 16px; font-weight: 800; color: #334155; }
+    .kpi-val { font-size: 28px; font-weight: 900; margin-top: 8px; }
+    .kpi-sub { font-size: 14px; font-weight: 600; }
+    .btn-plus, .btn-minus { width: 42px; height: 42px; min-height: 42px !important; border-radius: 10px; font-size: 22px !important; }
+    #ledgerCard { flex: 1; min-height: 70dvh; display: flex; flex-direction: column; padding: 16px; }
+    #ledgerContainer { flex: 1; overflow-x: auto; }
+    .page-bar { flex-wrap: wrap; padding: 14px; gap: 10px; min-height: 58px; }
+    .btn-back, .btn-confirm-page { min-height: 48px; padding: 12px 16px; font-size: 16px !important; }
+    .page-footer-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; padding-top: 14px; border-top: 2px solid #e2e8f0; }
+
 
   </style>
 </head>
@@ -250,14 +256,15 @@
         <div id="bannerDate" style="font-size:12px; color:#64748b;"></div>
       </div>
 
-               <div class="sub-tabs no-print">
-        <button id="subBtnAll" onclick="switchSubView('all')" class="sub-tab active" data-ar="📊 لوحة التحكم" data-en="📊 Dashboard">📊 لوحة التحكم</button>
-        <button id="subBtnLabor" onclick="switchSubView('labor')" class="sub-tab" data-ar="👷 سجل العمالة" data-en="👷 Labor Roster">👷 سجل العمالة</button>
-        <button id="subBtnSub" onclick="switchSubView('sub')" class="sub-tab" data-ar="🏗️ المقاولون" data-en="🏗️ Subcontractors">🏗️ المقاولون</button>
-        <button id="subBtnMat" onclick="switchSubView('mat')" class="sub-tab" data-ar="🧱 المواد" data-en="🧱 Materials">🧱 المواد</button>
-        <button id="subBtnSup" onclick="switchSubView('sup')" class="sub-tab" data-ar="🚚 الموردون" data-en="🚚 Suppliers">🚚 الموردون</button>
-        <button id="subBtnPdf" onclick="switchSubView('pdf')" class="sub-tab" style="background:#0f172a; color:#fff;" data-ar="📄 تقرير PDF النهائي" data-en="📄 Final PDF Report">📄 تقرير PDF النهائي</button>
+        <div class="sub-tabs no-print">
+        <button id="subBtnAll" onclick="switchSubView('all')" class="sub-tab active" data-ar="📊 لوحة التحكم" data-en="📊 Dashboard">📊 Dashboard</button>
+        <button id="subBtnSub" onclick="switchSubView('sub')" class="sub-tab" data-ar="🏗️ المقاولون" data-en="🏗️ Subcontractors">🏗️ Subcontractors</button>
+        <button id="subBtnLabor" onclick="switchSubView('labor')" class="sub-tab" data-ar="👷 سجل العمالة" data-en="👷 Labor Roster">👷 Labor Roster</button>
+        <button id="subBtnSup" onclick="switchSubView('sup')" class="sub-tab" data-ar="🚚 الموردون" data-en="🚚 Suppliers">🚚 Suppliers</button>
+        <button id="subBtnMat" onclick="switchSubView('mat')" class="sub-tab" data-ar="🧱 المواد" data-en="🧱 Materials">🧱 Materials</button>
+        <button id="subBtnPdf" onclick="switchSubView('pdf')" class="sub-tab" style="background:#0f172a; color:#fff;" data-ar="📄 PDF النهائي" data-en="📄 Final PDF">📄 Final PDF</button>
       </div>
+
 
       <div id="singlePageBar" class="page-bar hidden no-print">
         <button onclick="switchSubView('all')" class="btn-back" data-ar="← رجوع للوحة الرئيسية" data-en="← Back to Dashboard">← رجوع للوحة الرئيسية</button>
@@ -1280,6 +1287,15 @@ function cancelConfirm() { pendingAction = null; document.getElementById('confir
         box.innerHTML = `<table><thead><tr><th>${isAr ? 'التاريخ' : 'Date'}</th><th>${isAr ? 'النوع والنطاق' : 'Type & Scope'}</th><th>${isAr ? 'التفاصيل' : 'Details'}</th><th>${isAr ? 'المبلغ' : 'Amount'}</th><th class="no-print"></th></tr></thead><tbody>` +
           rows.map(r => `<tr><td>${r.date || '-'}</td><td><b>${r.type}</b></td><td>${r.desc}</td><td class="${r.cls}">${r.amt}</td><td class="no-print"><button class="act-btn act-edit" onclick="editRow('${r.tbl}','${r.id}',${r.rawAmt},'${String(r.desc).replace(/'/g, '')}')">✎</button><button class="act-btn act-del" onclick="deleteRow('${r.tbl}','${r.id}')">🗑️</button></td></tr>`).join('') + `</tbody></table>`;
       }
+            if (['labor', 'sub', 'mat', 'sup'].includes(currentSubView)) {
+        box.innerHTML += `
+          <div class="page-footer-actions no-print">
+            <button onclick="openPageQuickAdd()" class="btn-confirm-page" style="background:#0f172a; flex:1;">➕ ${isAr ? 'إضافة سجل جديد' : 'Add New Entry'}</button>
+            <button onclick="exportZoomablePdf()" class="btn-primary" style="flex:1; margin:0;">🖨️ ${isAr ? 'طباعة / تصدير PDF لهذه الصفحة' : 'Print / Export Page PDF'}</button>
+            <button onclick="confirmCurrentPage()" class="btn-confirm-page" style="flex:1;">✅ ${isAr ? 'تأكيد الصفحة' : 'Confirm Page'}</button>
+          </div>`;
+      }
+
     }
 
 
