@@ -98,6 +98,19 @@
     .att-badge { padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 700; }
     .att-present { background: #dcfce7; color: #166534; }
     .att-absent { background: #fee2e2; color: #991b1b; }
+    .page-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #0f172a; color: #fff; padding: 12px 16px; border-radius: 12px; margin-bottom: 14px; }
+    .btn-back { background: #334155; color: #fff; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; }
+    .btn-confirm-page { background: #059669; color: #fff; padding: 9px 16px; border-radius: 8px; font-size: 13px; font-weight: 800; }
+    .status-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .st-pill { font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 99px; border: 1px solid #cbd5e1; background: #fff; color: #334155; }
+    .st-pill.done { background: #dcfce7; color: #166534; border-color: #86efac; }
+    .pdf-page-block { background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 18px; margin-bottom: 18px; }
+    .pdf-header-box { border: 2px solid #0f172a; border-radius: 10px; padding: 12px 16px; margin-bottom: 14px; background: #f8fafc; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    @media print {
+      .pdf-page-block { border: none !important; padding: 0 !important; margin: 0 !important; page-break-after: always; break-after: page; }
+      .pdf-page-block:last-child { page-break-after: auto; break-after: auto; }
+      .pdf-header-box { border: 2px solid #000 !important; background: #f1f5f9 !important; }
+    }
 
   </style>
 </head>
@@ -211,21 +224,30 @@
         <div id="bannerDate" style="font-size:12px; color:#64748b;"></div>
       </div>
 
-          <div class="sub-tabs no-print">
-        <button id="subBtnAll" onclick="switchSubView('all')" class="sub-tab active" data-ar="📋 الكل" data-en="📋 All Ledger">📋 الكل</button>
+               <div class="sub-tabs no-print">
+        <button id="subBtnAll" onclick="switchSubView('all')" class="sub-tab active" data-ar="📊 لوحة التحكم" data-en="📊 Dashboard">📊 لوحة التحكم</button>
         <button id="subBtnLabor" onclick="switchSubView('labor')" class="sub-tab" data-ar="👷 سجل العمالة" data-en="👷 Labor Roster">👷 سجل العمالة</button>
         <button id="subBtnSub" onclick="switchSubView('sub')" class="sub-tab" data-ar="🏗️ المقاولون" data-en="🏗️ Subcontractors">🏗️ المقاولون</button>
         <button id="subBtnMat" onclick="switchSubView('mat')" class="sub-tab" data-ar="🧱 المواد" data-en="🧱 Materials">🧱 المواد</button>
         <button id="subBtnSup" onclick="switchSubView('sup')" class="sub-tab" data-ar="🚚 الموردون" data-en="🚚 Suppliers">🚚 الموردون</button>
+        <button id="subBtnPdf" onclick="switchSubView('pdf')" class="sub-tab" style="background:#0f172a; color:#fff;" data-ar="📄 تقرير PDF النهائي" data-en="📄 Final PDF Report">📄 تقرير PDF النهائي</button>
       </div>
 
-      <div class="kpi-grid">
+      <div id="singlePageBar" class="page-bar hidden no-print">
+        <button onclick="switchSubView('all')" class="btn-back" data-ar="← رجوع للوحة الرئيسية" data-en="← Back to Dashboard">← رجوع للوحة الرئيسية</button>
+        <span id="singlePageLabel" style="font-weight:800; font-size:15px;"></span>
+        <button id="confirmPageBtn" onclick="confirmCurrentPage()" class="btn-confirm-page" data-ar="✅ تأكيد هذه الصفحة" data-en="✅ Confirm Page">✅ تأكيد هذه الصفحة</button>
+      </div>
+
+      <div id="pageStatusBar" class="status-pills no-print"></div>
+
+      <div id="mainKpiSection" class="kpi-grid">
         <div class="kpi">
           <div class="kpi-head">
             <p class="kpi-label" data-ar="قيمة العقود" data-en="Contract Value">قيمة العقود</p>
             <div class="pm-group no-print">
-              <button onclick="openQuickModal('contract','add')" class="btn-plus" title="Add">+</button>
-              <button onclick="openQuickModal('contract','deduct')" class="btn-minus" title="Deduct">-</button>
+              <button onclick="openQuickModal('contract','add')" class="btn-plus">+</button>
+              <button onclick="openQuickModal('contract','deduct')" class="btn-minus">-</button>
             </div>
           </div>
           <p id="kpiContract" class="kpi-val">$0</p><p id="kpiContractLbp" class="kpi-sub">0 L.L.</p>
@@ -235,52 +257,52 @@
           <div class="kpi-head">
             <p class="kpi-label" data-ar="الدفعات المقبوضة" data-en="Client Payments">الدفعات المقبوضة</p>
             <div class="pm-group no-print">
-              <button onclick="openQuickModal('payment','add')" class="btn-plus" title="Add">+</button>
-              <button onclick="openQuickModal('payment','deduct')" class="btn-minus" title="Deduct">-</button>
+              <button onclick="openQuickModal('payment','add')" class="btn-plus">+</button>
+              <button onclick="openQuickModal('payment','deduct')" class="btn-minus">-</button>
             </div>
           </div>
           <p id="kpiPayments" class="kpi-val green">$0</p><p id="kpiPaymentsLbp" class="kpi-sub">0 L.L.</p>
         </div>
 
-        <div class="kpi">
+        <div class="kpi" onclick="switchSubView('labor')" style="cursor:pointer;">
           <div class="kpi-head">
-            <p class="kpi-label" data-ar="العمالة" data-en="Labor Roster">العمالة</p>
-            <div class="pm-group no-print">
-              <button onclick="openQuickModal('labor','add')" class="btn-plus" title="Add">+</button>
-              <button onclick="openQuickModal('labor','deduct')" class="btn-minus" title="Deduct">-</button>
+            <p class="kpi-label" data-ar="العمالة ↗" data-en="Labor Roster ↗">العمالة ↗</p>
+            <div class="pm-group no-print" onclick="event.stopPropagation()">
+              <button onclick="openQuickModal('labor','add')" class="btn-plus">+</button>
+              <button onclick="openQuickModal('labor','deduct')" class="btn-minus">-</button>
             </div>
           </div>
           <p id="kpiLabor" class="kpi-val red">$0</p><p id="kpiLaborLbp" class="kpi-sub">0 L.L.</p>
         </div>
 
-        <div class="kpi">
+        <div class="kpi" onclick="switchSubView('sub')" style="cursor:pointer;">
           <div class="kpi-head">
-            <p class="kpi-label" data-ar="المقاولون" data-en="Subcontractors">المقاولون</p>
-            <div class="pm-group no-print">
-              <button onclick="openQuickModal('sub','add')" class="btn-plus" title="Add">+</button>
-              <button onclick="openQuickModal('sub','deduct')" class="btn-minus" title="Deduct">-</button>
+            <p class="kpi-label" data-ar="المقاولون ↗" data-en="Subcontractors ↗">المقاولون ↗</p>
+            <div class="pm-group no-print" onclick="event.stopPropagation()">
+              <button onclick="openQuickModal('sub','add')" class="btn-plus">+</button>
+              <button onclick="openQuickModal('sub','deduct')" class="btn-minus">-</button>
             </div>
           </div>
           <p id="kpiSub" class="kpi-val red">$0</p><p id="kpiSubLbp" class="kpi-sub">0 L.L.</p>
         </div>
 
-        <div class="kpi">
+        <div class="kpi" onclick="switchSubView('mat')" style="cursor:pointer;">
           <div class="kpi-head">
-            <p class="kpi-label" data-ar="المواد" data-en="Materials">المواد</p>
-            <div class="pm-group no-print">
-              <button onclick="openQuickModal('mat','add')" class="btn-plus" title="Add">+</button>
-              <button onclick="openQuickModal('mat','deduct')" class="btn-minus" title="Deduct">-</button>
+            <p class="kpi-label" data-ar="المواد ↗" data-en="Materials ↗">المواد ↗</p>
+            <div class="pm-group no-print" onclick="event.stopPropagation()">
+              <button onclick="openQuickModal('mat','add')" class="btn-plus">+</button>
+              <button onclick="openQuickModal('mat','deduct')" class="btn-minus">-</button>
             </div>
           </div>
           <p id="kpiMat" class="kpi-val red">$0</p><p id="kpiMatLbp" class="kpi-sub">0 L.L.</p>
         </div>
 
-        <div class="kpi">
+        <div class="kpi" onclick="switchSubView('sup')" style="cursor:pointer;">
           <div class="kpi-head">
-            <p class="kpi-label" data-ar="الموردون" data-en="Suppliers">الموردون</p>
-            <div class="pm-group no-print">
-              <button onclick="openQuickModal('sup','add')" class="btn-plus" title="Add">+</button>
-              <button onclick="openQuickModal('sup','deduct')" class="btn-minus" title="Deduct">-</button>
+            <p class="kpi-label" data-ar="الموردون ↗" data-en="Suppliers ↗">الموردون ↗</p>
+            <div class="pm-group no-print" onclick="event.stopPropagation()">
+              <button onclick="openQuickModal('sup','add')" class="btn-plus">+</button>
+              <button onclick="openQuickModal('sup','deduct')" class="btn-minus">-</button>
             </div>
           </div>
           <p id="kpiSup" class="kpi-val red">$0</p><p id="kpiSupLbp" class="kpi-sub">0 L.L.</p>
@@ -290,8 +312,8 @@
           <div class="kpi-head">
             <p class="kpi-label" data-ar="مصاريف عامة" data-en="General Expenses">مصاريف عامة</p>
             <div class="pm-group no-print">
-              <button onclick="openQuickModal('expense','add')" class="btn-plus" title="Add">+</button>
-              <button onclick="openQuickModal('expense','deduct')" class="btn-minus" title="Deduct">-</button>
+              <button onclick="openQuickModal('expense','add')" class="btn-plus">+</button>
+              <button onclick="openQuickModal('expense','deduct')" class="btn-minus">-</button>
             </div>
           </div>
           <p id="kpiCosts" class="kpi-val red">$0</p><p id="kpiCostsLbp" class="kpi-sub">0 L.L.</p>
@@ -305,10 +327,11 @@
         </div>
       </div>
 
-      <div class="card">
-        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+      <div id="ledgerCard" class="card">
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;" class="no-print">
           <h3 id="ledgerSectionTitle" style="font-size:16px; font-weight:700;" data-ar="سجل العمليات المالية" data-en="Financial Ledger">سجل العمليات المالية</h3>
-          <div style="display:flex; gap:6px; align-items:center;" class="no-print">
+          <div style="display:flex; gap:6px; align-items:center;">
+            <button id="pageAddBtn" onclick="openPageQuickAdd()" class="btn-confirm-page hidden" style="background:#0f172a;" data-ar="➕ إضافة سجل" data-en="➕ Add Entry">➕ إضافة سجل</button>
             <select id="scopeFilterSelect" onchange="renderFilteredView()" style="width:auto; margin-bottom:0; padding:7px 10px; font-size:13px;">
               <option value="ALL" data-ar="كل نطاقات العمل" data-en="All Scopes of Work">كل نطاقات العمل</option>
               <option value="Excavation" data-ar="حفريات" data-en="Excavation">حفريات</option>
@@ -319,11 +342,12 @@
               <option value="Finishing" data-ar="تشطيبات ودهان" data-en="Finishing & Paint">تشطيبات ودهان</option>
               <option value="General" data-ar="عام" data-en="General">عام</option>
             </select>
-            <button onclick="exportZoomablePdf()" class="btn-primary" style="width:auto; padding:8px 14px; font-size:13px; margin-bottom:0;" data-ar="📄 طباعة PDF" data-en="📄 Print PDF">📄 طباعة PDF</button>
+            <button onclick="switchSubView('pdf')" class="btn-primary" style="width:auto; padding:8px 14px; font-size:13px; margin-bottom:0;" data-ar="📄 معاينة PDF النهائي" data-en="📄 Final PDF Page">📄 معاينة PDF النهائي</button>
           </div>
         </div>
         <div id="ledgerContainer" class="table-wrap"></div>
       </div>
+
 
 
       <div class="card no-print">
