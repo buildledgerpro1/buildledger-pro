@@ -811,12 +811,7 @@ function cancelConfirm() { pendingAction = null; document.getElementById('confir
         if (!projectId) { alert(currentLang === 'ar' ? 'أنشئ مشروعاً أولاً!' : 'Create a project first!'); return; }
         const rate = p.currency === 'LBP' ? Number((Number(p.daily_rate || p.amount || 0) / getRate()).toFixed(2)) : Number(p.daily_rate || p.amount || 0);
         const days = Number(p.days_worked || 1);
-        const r = await sb.from('labor').insert({
-          user_id: currentUser.id,
-          project_id: projectId,
-          work_date: today,
-          worker_name: p.worker_name || 'Worker',
-          role: (p.role || 'Labor') + lbpTag,
+       
             const r = await sb.from('labor').insert({
        user_id: currentUser.id,
        project_id: projectId,
