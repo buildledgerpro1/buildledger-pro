@@ -143,6 +143,13 @@
     .btn-back, .btn-confirm-page { min-height: 48px; padding: 12px 16px; font-size: 16px !important; }
     .page-footer-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; padding-top: 14px; border-top: 2px solid #e2e8f0; }
 
+    html, body { max-width: 100vw; overflow-x: hidden; }
+    * { box-sizing: border-box; }
+    .container { width: 100%; max-width: 100vw; padding: 12px; overflow-x: hidden; }
+    .pdf-sel-bar { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
+    .pdf-sel-btn { padding: 10px 12px; border-radius: 10px; font-size: 14px !important; font-weight: 800; border: 2px solid #cbd5e1; background: #fff; color: #334155; display: flex; align-items: center; justify-content: space-between; }
+    .pdf-sel-btn.inc { background: #dcfce7; border-color: #059669; color: #166534; }
+    .pdf-sel-btn.exc { background: #fee2e2; border-color: #dc2626; color: #991b1b; opacity: 0.75; }
 
   </style>
 </head>
@@ -183,13 +190,15 @@
     <button onclick="checkSubscription()" class="btn-primary" data-ar="تحديث حالة الاشتراك" data-en="Refresh Subscription Status">تحديث حالة الاشتراك</button>
   </section>
   <section id="appScreen" class="container hidden">
-    <div class="tab-bar no-print">
+   <div id="mainTopNav" class="tab-bar no-print">
+
       <button id="tabBtnDash" onclick="switchTab('dash')" class="tab-btn active" data-ar="📊 لوحة التحكم" data-en="📊 Dashboard">📊 لوحة التحكم</button>
       <button id="tabBtnNewProj" onclick="switchTab('newProj')" class="tab-btn" data-ar="➕ مشروع جديد" data-en="➕ New Project">➕ مشروع جديد</button>
       <button id="tabBtnArchive" onclick="switchTab('archive')" class="tab-btn" data-ar="🗂️ الأرشيف" data-en="🗂️ Archive">🗂️ الأرشيف</button>
     </div>
+<div id="mainRateBar" class="rate-bar no-print">
 
-    <div class="rate-bar no-print">
+   
       <span style="font-weight:700;" data-ar="💱 سعر صرف الدولار (1$ = ل.ل):" data-en="💱 USD to LBP Rate (1$ = LBP):">💱 سعر صرف الدولار (1$ = ل.ل):</span>
       <input id="lbpRateInput" type="number" value="89500" onchange="saveRate()" />
     </div>
@@ -212,8 +221,10 @@
       <div id="archiveList"></div>
     </div>
 
+
     <div id="tabDash">
-      <div class="card no-print" style="margin-top:4px;">
+            <div id="mainVoiceCard" class="card no-print" style="margin-top:4px;">
+
         <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
           <span style="font-weight:700; font-size:15px;" data-ar="المساعد المحاسبي الصوتي" data-en="Voice Accounting Assistant">المساعد المحاسبي الصوتي</span>
           <div style="display:flex; gap:6px; align-items:center;">
@@ -960,6 +971,9 @@ function cancelConfirm() { pendingAction = null; document.getElementById('confir
       const isPdf = view === 'pdf';
       document.getElementById('mainKpiSection').classList.toggle('hidden', !isMain);
                 document.getElementById('ledgerCard').classList.toggle('hidden', isMain);
+      document.getElementById('mainTopNav')?.classList.toggle('hidden', !isMain);
+      document.getElementById('mainRateBar')?.classList.toggle('hidden', !isMain);
+      document.getElementById('mainVoiceCard')?.classList.toggle('hidden', !isMain);
 
       document.getElementById('pageStatusBar').classList.toggle('hidden', !isMain);
       document.getElementById('singlePageBar').classList.toggle('hidden', isMain);
@@ -1146,6 +1160,11 @@ function cancelConfirm() { pendingAction = null; document.getElementById('confir
 
       renderFilteredView();
     }
+    let pdfPagesIncluded = { p1: true, p2: true, p3: true, p4: true };
+    function togglePdfPage(key) {
+      pdfPagesIncluded[key] = !pdfPagesIncluded[key];
+      renderFilteredView();
+    }
 
       function buildPdfHeaderHtml(ap, isAll, pageSubtitle, rate, cVal) {
       const isAr = currentLang === 'ar';
@@ -1259,9 +1278,16 @@ function cancelConfirm() { pendingAction = null; document.getElementById('confir
       } else if (currentSubView === 'sup') {
         titleEl.innerText = isAr ? `🚚 الموردون (الإجمالي: $${supVal.toLocaleString()})` : `🚚 Suppliers (Total: $${supVal.toLocaleString()})`;
         box.innerHTML = supTable;
-      } else if (currentSubView === 'pdf') {
-        titleEl.innerHTML = `<button onclick="exportZoomablePdf()" class="btn-confirm-page" style="background:#0f172a; font-size:15px;">🖨️ ${isAr ? 'تصدير / طباعة التقرير الكامل PDF' : 'Export / Print Full Multi-Page PDF'}</button>`;
-        const p1 = `<div class="pdf-page-block">${buildPdfHeaderHtml(ap, isAll, isAr ? 'صفحة 1: الملخص المالي' : 'Page 1: Financial Summary', rate, cVal)}` +
+        } else if (currentSubView === 'pdf') {
+        titleEl.innerHTML = `<button onclick="exportZoomablePdf()" class="btn-confirm-page" style="background:#0f172a; width:100%; font-size:16px;">🖨️ ${isAr ? 'طباعة / تصدير الصفحات المختارة PDF' : 'Print / Export Selected Pages PDF'}</button>`;
+        const selBar = `
+          <div class="pdf-sel-bar no-print">
+            <button onclick="togglePdfPage('p1')" class="pdf-sel-btn ${pdfPagesIncluded.p1 ? 'inc' : 'exc'}"><span>${isAr ? '1. الملخص المالي' : '1. Summary'}</span><span>${pdfPagesIncluded.p1 ? '➕ ✅' : '➖ ✖'}</span></button>
+            <button onclick="togglePdfPage('p2')" class="pdf-sel-btn ${pdfPagesIncluded.p2 ? 'inc' : 'exc'}"><span>${isAr ? '2. سجل العمالة' : '2. Labor'}</span><span>${pdfPagesIncluded.p2 ? '➕ ✅' : '➖ ✖'}</span></button>
+            <button onclick="togglePdfPage('p3')" class="pdf-sel-btn ${pdfPagesIncluded.p3 ? 'inc' : 'exc'}"><span>${isAr ? '3. المقاولون' : '3. Subcontractors'}</span><span>${pdfPagesIncluded.p3 ? '➕ ✅' : '➖ ✖'}</span></button>
+            <button onclick="togglePdfPage('p4')" class="pdf-sel-btn ${pdfPagesIncluded.p4 ? 'inc' : 'exc'}"><span>${isAr ? '4. المواد والموردون' : '4. Materials/Sup'}</span><span>${pdfPagesIncluded.p4 ? '➕ ✅' : '➖ ✖'}</span></button>
+          </div>`;
+        const p1 = pdfPagesIncluded.p1 ? `<div class="pdf-page-block">${buildPdfHeaderHtml(ap, isAll, isAr ? 'صفحة 1: الملخص المالي' : 'Page 1: Financial Summary', rate, cVal)}` +
           `<table><tbody>` +
           `<tr><td><b>${isAr ? 'قيمة العقد' : 'Contract Value'}</b></td><td>$${cVal.toLocaleString()}</td><td>${Math.round(cVal * rate).toLocaleString()} L.L.</td></tr>` +
           `<tr><td><b>${isAr ? 'الدفعات المقبوضة' : 'Client Payments'}</b></td><td class="green">$${pVal.toLocaleString()}</td><td>${Math.round(pVal * rate).toLocaleString()} L.L.</td></tr>` +
@@ -1271,32 +1297,25 @@ function cancelConfirm() { pendingAction = null; document.getElementById('confir
           `<tr><td><b>${isAr ? 'إجمالي الموردين' : 'Total Suppliers'}</b></td><td class="red">$${supVal.toLocaleString()}</td><td>${Math.round(supVal * rate).toLocaleString()} L.L.</td></tr>` +
           `<tr><td><b>${isAr ? 'مصاريف عامة' : 'General Expenses'}</b></td><td class="red">$${gVal.toLocaleString()}</td><td>${Math.round(gVal * rate).toLocaleString()} L.L.</td></tr>` +
           `<tr style="background:#fffbeb;"><td><b>${isAr ? 'صافي الرصيد' : 'Net Balance'}</b></td><td><b>$${netVal.toLocaleString()}</b></td><td><b>${Math.round(netVal * rate).toLocaleString()} L.L.</b></td></tr>` +
-          `</tbody></table></div>`;
-        const p2 = `<div class="pdf-page-block">${buildPdfHeaderHtml(ap, isAll, isAr ? `صفحة 2: سجل العمالة ($${lVal.toLocaleString()})` : `Page 2: Labor Roster ($${lVal.toLocaleString()})`, rate, cVal)}${laborTable}</div>`;
-        const p3 = `<div class="pdf-page-block">${buildPdfHeaderHtml(ap, isAll, isAr ? `صفحة 3: المقاولون الثانويون ($${sVal.toLocaleString()})` : `Page 3: Subcontractors ($${sVal.toLocaleString()})`, rate, cVal)}${subTable}</div>`;
-        const p4 = `<div class="pdf-page-block">${buildPdfHeaderHtml(ap, isAll, isAr ? `صفحة 4: المواد والموردون ($${(mVal + supVal).toLocaleString()})` : `Page 4: Materials & Suppliers ($${(mVal + supVal).toLocaleString()})`, rate, cVal)}<h4 style="margin:8px 0;">🧱 ${isAr ? 'المواد' : 'Materials'} ($${mVal.toLocaleString()})</h4>${matTable}<h4 style="margin:14px 0 8px;">🚚 ${isAr ? 'الموردون' : 'Suppliers'} ($${supVal.toLocaleString()})</h4>${supTable}</div>`;
-        box.innerHTML = p1 + p2 + p3 + p4;
+          `</tbody></table></div>` : '';
+        const p2 = pdfPagesIncluded.p2 ? `<div class="pdf-page-block">${buildPdfHeaderHtml(ap, isAll, isAr ? `صفحة 2: سجل العمالة ($${lVal.toLocaleString()})` : `Page 2: Labor Roster ($${lVal.toLocaleString()})`, rate, cVal)}${laborTable}</div>` : '';
+        const p3 = pdfPagesIncluded.p3 ? `<div class="pdf-page-block">${buildPdfHeaderHtml(ap, isAll, isAr ? `صفحة 3: المقاولون الثانويون ($${sVal.toLocaleString()})` : `Page 3: Subcontractors ($${sVal.toLocaleString()})`, rate, cVal)}${subTable}</div>` : '';
+        const p4 = pdfPagesIncluded.p4 ? `<div class="pdf-page-block">${buildPdfHeaderHtml(ap, isAll, isAr ? `صفحة 4: المواد والموردون ($${(mVal + supVal).toLocaleString()})` : `Page 4: Materials & Suppliers ($${(mVal + supVal).toLocaleString()})`, rate, cVal)}<h4 style="margin:8px 0;">🧱 ${isAr ? 'المواد' : 'Materials'} ($${mVal.toLocaleString()})</h4>${matTable}<h4 style="margin:14px 0 8px;">🚚 ${isAr ? 'الموردون' : 'Suppliers'} ($${supVal.toLocaleString()})</h4>${supTable}</div>` : '';
+        box.innerHTML = selBar + p1 + p2 + p3 + p4;
       } else {
         titleEl.innerText = isAr ? 'سجل العمليات المالية الشامل' : 'Complete Financial Ledger';
-        const rows = new Array().concat(
-          payments.map(x => ({ tbl: 'client_payments', id: x.id, date: x.payment_date, type: isAr ? 'دفعة عميل' : 'Payment', desc: x.notes || '-', rawAmt: Number(x.amount || 0), amt: `${Number(x.amount || 0) >= 0 ? '+' : '-'}$${Math.abs(Number(x.amount || 0)).toLocaleString()}`, cls: Number(x.amount || 0) >= 0 ? 'green' : 'red' })),
-          subs.map(x => ({ tbl: 'subcontractors', id: x.id, date: x.start_date, type: `${isAr ? 'مقاول' : 'Sub'} / ${x.scope_of_work}`, desc: `${x.name} (${x.address || '-'})`, rawAmt: Number(x.amount || 0), amt: `-$${Math.abs(Number(x.amount || 0)).toLocaleString()}`, cls: 'red' })),
-          expenses.map(x => ({ tbl: 'expenses', id: x.id, date: x.expense_date, type: `${x.category} / ${x.scope_of_work || 'General'}`, desc: x.description || '-', rawAmt: Number(x.amount || 0), amt: `${Number(x.amount || 0) >= 0 ? '-' : '+'}$${Math.abs(Number(x.amount || 0)).toLocaleString()}`, cls: Number(x.amount || 0) >= 0 ? 'red' : 'green' })),
-          labor.map(x => ({ tbl: 'labor', id: x.id, date: x.start_date || x.work_date, type: `${isAr ? 'عمالة' : 'Labor'} / ${x.worker_name}`, desc: `${x.scope_of_work || 'General'} (${x.attendance || 'Present'}, ${x.work_hours || 8}h)`, rawAmt: Number(x.total_cost || 0), amt: `-$${Math.abs(Number(x.total_cost || 0)).toLocaleString()}`, cls: 'red' }))
-        );
-        box.innerHTML = `<table><thead><tr><th>${isAr ? 'التاريخ' : 'Date'}</th><th>${isAr ? 'النوع والنطاق' : 'Type & Scope'}</th><th>${isAr ? 'التفاصيل' : 'Details'}</th><th>${isAr ? 'المبلغ' : 'Amount'}</th><th class="no-print"></th></tr></thead><tbody>` +
-          rows.map(r => `<tr><td>${r.date || '-'}</td><td><b>${r.type}</b></td><td>${r.desc}</td><td class="${r.cls}">${r.amt}</td><td class="no-print"><button class="act-btn act-edit" onclick="editRow('${r.tbl}','${r.id}',${r.rawAmt},'${String(r.desc).replace(/'/g, '')}')">✎</button><button class="act-btn act-del" onclick="deleteRow('${r.tbl}','${r.id}')">🗑️</button></td></tr>`).join('') + `</tbody></table>`;
+        box.innerHTML = '';
       }
-            if (['labor', 'sub', 'mat', 'sup'].includes(currentSubView)) {
+
+      if (['labor', 'sub', 'mat', 'sup'].includes(currentSubView)) {
         box.innerHTML += `
           <div class="page-footer-actions no-print">
             <button onclick="openPageQuickAdd()" class="btn-confirm-page" style="background:#0f172a; flex:1;">➕ ${isAr ? 'إضافة سجل جديد' : 'Add New Entry'}</button>
-            <button onclick="exportZoomablePdf()" class="btn-primary" style="flex:1; margin:0;">🖨️ ${isAr ? 'طباعة / تصدير PDF لهذه الصفحة' : 'Print / Export Page PDF'}</button>
             <button onclick="confirmCurrentPage()" class="btn-confirm-page" style="flex:1;">✅ ${isAr ? 'تأكيد الصفحة' : 'Confirm Page'}</button>
           </div>`;
       }
-
     }
+
 
 
   </script>
