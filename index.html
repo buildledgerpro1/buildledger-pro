@@ -1,24 +1,18 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0f172a" />
-  <title>BuildLedger Pro | المحاسبة الهندسية الذكية</title>
   <script>
     (function() {
       const s = document.createElement('script');
-      s.src = ['https://cdn', 'jsdelivr', 'net/npm/@supabase/supabase-js@2'].join('.');
+      s.src = ['https://unpkg', 'com/@supabase/supabase-js@2'].join('.');
       s.onload = () => window.dispatchEvent(new Event('sb-ready'));
       s.onerror = () => {
         const u = document.createElement('script');
-        u.src = ['https://unpkg', 'com/@supabase/supabase-js@2'].join('.');
+        u.src = ['https://cdn', 'jsdelivr', 'net/npm/@supabase/supabase-js@2'].join('.');
         u.onload = () => window.dispatchEvent(new Event('sb-ready'));
         document.head.appendChild(u);
       };
       document.head.appendChild(s);
     })();
   </script>
+
 
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
