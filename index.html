@@ -462,11 +462,40 @@
       { id: 'General', ar: 'عام (General)', en: 'General' }
     ];
     function getScopeOptionsHtml(includeAll) {
+      
       const isAr = currentLang === 'ar';
       const allOpt = includeAll ? `<option value="ALL">${isAr ? 'كل نطاقات العمل (22)' : 'All Scopes of Work (22)'}</option>` : '';
       return allOpt + SCOPES_22.map(s => `<option value="${s.id}">${isAr ? s.ar : s.en}</option>`).join('');
     }
 
+    const LABOR_ROLES = [
+      { id: 'Foreman', ar: 'رئيس ورشة (Foreman)', en: 'Foreman' },
+      { id: 'Site Engineer', ar: 'مهندس موقع (Site Engineer)', en: 'Site Engineer' },
+      { id: 'Mason', ar: 'معلم عمار / بناء (Mason)', en: 'Mason' },
+      { id: 'Steel Fixer', ar: 'حداد مسلح (Steel Fixer)', en: 'Steel Fixer' },
+      { id: 'Carpenter / Formwork', ar: 'نجار طوبار (Carpenter)', en: 'Carpenter / Formwork' },
+      { id: 'Plasterer', ar: 'معلم طرش / تلييس (Plasterer)', en: 'Plasterer' },
+      { id: 'Tiler', ar: 'معلم بلاط / سيراميك (Tiler)', en: 'Tiler' },
+      { id: 'Painter', ar: 'دهان (Painter)', en: 'Painter' },
+      { id: 'Electrician', ar: 'كهربائي (Electrician)', en: 'Electrician' },
+      { id: 'Plumber', ar: 'صحية / سنكري (Plumber)', en: 'Plumber' },
+      { id: 'HVAC Technician', ar: 'فني تكييف (HVAC Tech)', en: 'HVAC Technician' },
+      { id: 'Welder', ar: 'حداد إفرنجي / لحام (Welder)', en: 'Welder' },
+      { id: 'Equipment Operator', ar: 'سائق آليات / بوكلن (Operator)', en: 'Equipment Operator' },
+      { id: 'Helper / Laborer', ar: 'عامل عادي / مساعد (Helper)', en: 'Helper / Laborer' },
+      { id: 'Guard / Watchman', ar: 'حارس موقع (Guard)', en: 'Guard / Watchman' }
+    ];
+    function getRoleOptionsHtml() {
+      const isAr = currentLang === 'ar';
+      const opts = LABOR_ROLES.map(r => `<option value="${r.id}">${isAr ? r.ar : r.en}</option>`).join('');
+      return `<option value="">${isAr ? '-- اختر الدور / المهنة --' : '-- Select Role / Trade --'}</option>` +
+        opts +
+        `<option value="__CUSTOM__">${isAr ? '✏️ دور آخر (اكتب يدوياً)...' : '✏️ Other Role (Type custom)...'}</option>`;
+    }
+    function toggleCustomRoleInput(sel) {
+      const inp = document.getElementById('qmRoleCustom');
+      if (inp) inp.classList.toggle('hidden', sel.value !== '__CUSTOM__');
+    }
 
 
     let mediaRecorder = null, audioChunks = new Array(), isRecording = false, currentAudioEl = null;
@@ -1104,7 +1133,9 @@ function cancelConfirm() { pendingAction = null; document.getElementById('confir
         fields = scopeHtml +
           `<input id="qmStart" type="date" value="${today}" />` +
           `<input id="qmName" type="text" placeholder="${isAr ? 'اسم العامل' : 'Worker Name'}" />` +
-                    `<input id="qmRole" type="text" placeholder="${isAr ? 'الدور / المهنة (مثال: معلم، عامل، كهربائي)' : 'Role / Trade (e.g., Foreman, Mason, Helper)'}" />` +
+                           `<select id="qmRole" onchange="toggleCustomRoleInput(this)">${getRoleOptionsHtml()}</select>` +
+          `<input id="qmRoleCustom" class="hidden" type="text" placeholder="${isAr ? 'اكتب الدور / المهنة' : 'Type Custom Role'}" />` +
+
 
           `<input id="qmAddr" type="text" placeholder="${isAr ? 'العنوان' : 'Address'}" />` +
           `<select id="qmAtt"><option value="Present">${isAr ? 'حاضر (Present)' : 'Present'}</option><option value="Absent">${isAr ? 'غائب (Absent)' : 'Absent'}</option></select>` +
@@ -1163,8 +1194,8 @@ function cancelConfirm() { pendingAction = null; document.getElementById('confir
           address: document.getElementById('qmAddr')?.value.trim() || '',
           attendance: document.getElementById('qmAtt')?.value || 'Present',
           work_hours: Number(document.getElementById('qmHours')?.value || 8),
-                  scope_of_work: scope, role: document.getElementById('qmRole')?.value.trim() || scope, daily_rate: signedAmt, days_worked: days
-
+   scope_of_work: scope, role: (document.getElementById('qmRole')?.value === '__CUSTOM__' ? document.getElementById('qmRoleCustom')?.value.trim() : document.getElementById('qmRole')?.value) || scope, daily_rate: signedAmt, days_worked: days
+               
 
         });
         err = r.error;
