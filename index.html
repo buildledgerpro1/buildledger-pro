@@ -10,9 +10,16 @@
       const s = document.createElement('script');
       s.src = ['https://cdn', 'jsdelivr', 'net/npm/@supabase/supabase-js@2'].join('.');
       s.onload = () => window.dispatchEvent(new Event('sb-ready'));
+      s.onerror = () => {
+        const u = document.createElement('script');
+        u.src = ['https://unpkg', 'com/@supabase/supabase-js@2'].join('.');
+        u.onload = () => window.dispatchEvent(new Event('sb-ready'));
+        document.head.appendChild(u);
+      };
       document.head.appendChild(s);
     })();
   </script>
+
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif; background: #f1f5f9; color: #1e293b; min-height: 100vh; }
