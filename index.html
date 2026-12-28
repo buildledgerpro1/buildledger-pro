@@ -150,6 +150,19 @@
     .pdf-sel-btn { padding: 10px 12px; border-radius: 10px; font-size: 14px !important; font-weight: 800; border: 2px solid #cbd5e1; background: #fff; color: #334155; display: flex; align-items: center; justify-content: space-between; }
     .pdf-sel-btn.inc { background: #dcfce7; border-color: #059669; color: #166534; }
     .pdf-sel-btn.exc { background: #fee2e2; border-color: #dc2626; color: #991b1b; opacity: 0.75; }
+    html, body, #appScreen, #tabDash, .container { width: 100% !important; max-width: 100vw !important; overflow-x: hidden !important; margin-left: 0 !important; margin-right: 0 !important; }
+    .container { padding: 10px !important; }
+    .card, .kpi, .page-bar, .pdf-page-block, .pdf-header-box { width: 100% !important; max-width: 100% !important; min-width: 0 !important; }
+    .sub-tabs { padding: 4px 28vw 10px !important; scroll-padding-inline: 28vw; }
+    #mainKpiSection.kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+    .kpi { padding: 14px 10px !important; }
+    .kpi-label { font-size: 14px !important; }
+    .kpi-val { font-size: 23px !important; }
+    .btn-plus, .btn-minus { width: 34px !important; height: 34px !important; min-height: 34px !important; font-size: 19px !important; }
+    .pdf-sel-bar { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    .pdf-sel-btn { min-width: 0 !important; font-size: 13px !important; padding: 10px 8px !important; }
+    .table-wrap { width: 100% !important; max-width: 100% !important; overflow-x: auto !important; display: block !important; }
+    #topPdfShortcut { display: none !important; }
 
   </style>
 </head>
@@ -267,10 +280,10 @@
         <div id="bannerDate" style="font-size:12px; color:#64748b;"></div>
       </div>
 
-        <div class="sub-tabs no-print">
-        <button id="subBtnAll" onclick="switchSubView('all')" class="sub-tab active" data-ar="📊 لوحة التحكم" data-en="📊 Dashboard">📊 Dashboard</button>
+            <div class="sub-tabs no-print">
         <button id="subBtnSub" onclick="switchSubView('sub')" class="sub-tab" data-ar="🏗️ المقاولون" data-en="🏗️ Subcontractors">🏗️ Subcontractors</button>
         <button id="subBtnLabor" onclick="switchSubView('labor')" class="sub-tab" data-ar="👷 سجل العمالة" data-en="👷 Labor Roster">👷 Labor Roster</button>
+        <button id="subBtnAll" onclick="switchSubView('all')" class="sub-tab active" data-ar="📊 لوحة التحكم" data-en="📊 Dashboard">📊 Dashboard</button>
         <button id="subBtnSup" onclick="switchSubView('sup')" class="sub-tab" data-ar="🚚 الموردون" data-en="🚚 Suppliers">🚚 Suppliers</button>
         <button id="subBtnMat" onclick="switchSubView('mat')" class="sub-tab" data-ar="🧱 المواد" data-en="🧱 Materials">🧱 Materials</button>
         <button id="subBtnPdf" onclick="switchSubView('pdf')" class="sub-tab" style="background:#0f172a; color:#fff;" data-ar="📄 PDF النهائي" data-en="📄 Final PDF">📄 Final PDF</button>
@@ -417,6 +430,36 @@
     let sb = null, currentLang = 'ar', currentUser = null, pendingAction = null, ttsEnabled = true;
         let allProjects = new Array(), archivedProjects = new Array(), allExpenses = new Array(), allLabor = new Array(), allPayments = new Array(), allSubs = new Array();
        let currentSubView = 'all', qmState = null, confirmedPages = {};
+    const SCOPES_22 = [
+      { id: 'Site Mobilization & Clearing', ar: '1. تجهيز وتنظيف الموقع', en: '1. Site Mobilization & Clearing' },
+      { id: 'Excavation & Earthworks', ar: '2. حفريات وأعمال ترابية', en: '2. Excavation & Earthworks' },
+      { id: 'Shoring & Piling', ar: '3. تدعيم وأوتاد', en: '3. Shoring & Piling' },
+      { id: 'Dewatering', ar: '4. سحب مياه جوفية', en: '4. Dewatering' },
+      { id: 'Foundation & Footings', ar: '5. أساسات وقواعد', en: '5. Foundation & Footings' },
+      { id: 'Reinforced Concrete & Steel', ar: '6. باطون مسلح وحديد', en: '6. Reinforced Concrete & Steel' },
+      { id: 'Waterproofing & Insulation', ar: '7. عزل مائي وحراري', en: '7. Waterproofing & Insulation' },
+      { id: 'Masonry & Blockwork', ar: '8. بناء بلوك وحجر', en: '8. Masonry & Blockwork' },
+      { id: 'Plastering & Rendering', ar: '9. تلبيس وورقة', en: '9. Plastering & Rendering' },
+      { id: 'Screed & Subflooring', ar: '10. مدة أرضيات', en: '10. Screed & Subflooring' },
+      { id: 'Tiling, Marble & Stone', ar: '11. بلاط ورخام وحجر', en: '11. Tiling, Marble & Stone' },
+      { id: 'Gypsum Board & False Ceiling', ar: '12. جبصين وأسقف مستعارة', en: '12. Gypsum Board & False Ceiling' },
+      { id: 'Painting & Wall Finishes', ar: '13. دهان وتشطيب جدران', en: '13. Painting & Wall Finishes' },
+      { id: 'Carpentry & Woodwork', ar: '14. نجارة وأعمال خشبية', en: '14. Carpentry & Woodwork' },
+      { id: 'Aluminum, Glass & Facades', ar: '15. ألمنيوم وزجاج وواجهات', en: '15. Aluminum, Glass & Facades' },
+      { id: 'Metalworks & Steel Structures', ar: '16. حدادة وأعمال معدنية', en: '16. Metalworks & Steel Structures' },
+      { id: 'Electrical & Lighting', ar: '17. كهرباء وإنارة', en: '17. Electrical & Lighting' },
+      { id: 'Plumbing & Sanitary', ar: '18. صحية وتمديدات مياه', en: '18. Plumbing & Sanitary' },
+      { id: 'HVAC & Mechanical', ar: '19. تكييف وتبريد وتهوية', en: '19. HVAC & Mechanical' },
+      { id: 'Firefighting & Safety', ar: '20. إطفاء حريق وأنظمة أمان', en: '20. Firefighting & Safety' },
+      { id: 'Elevators & Escalators', ar: '21. مصاعد وسلالم كهربائية', en: '21. Elevators & Escalators' },
+      { id: 'Landscaping & External Works', ar: '22. تنسيق حدائق وأعمال خارجية', en: '22. Landscaping & External Works' },
+      { id: 'General', ar: 'عام (General)', en: 'General' }
+    ];
+    function getScopeOptionsHtml(includeAll) {
+      const isAr = currentLang === 'ar';
+      const allOpt = includeAll ? `<option value="ALL">${isAr ? 'كل نطاقات العمل (22)' : 'All Scopes of Work (22)'}</option>` : '';
+      return allOpt + SCOPES_22.map(s => `<option value="${s.id}">${isAr ? s.ar : s.en}</option>`).join('');
+    }
 
 
 
@@ -959,12 +1002,15 @@ function cancelConfirm() { pendingAction = null; document.getElementById('confir
     }
 
 
-        function switchSubView(view) {
+     function switchSubView(view) {
       currentSubView = view;
       const map = { all: 'subBtnAll', labor: 'subBtnLabor', sub: 'subBtnSub', mat: 'subBtnMat', sup: 'subBtnSup', pdf: 'subBtnPdf' };
       Object.keys(map).forEach(k => {
         const el = document.getElementById(map[k]);
         if (el) el.classList.toggle('active', k === view);
+        if (el && k === view) {
+          setTimeout(() => el.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }), 40);
+        }
       });
 
       const isMain = view === 'all';
@@ -1032,16 +1078,8 @@ function cancelConfirm() { pendingAction = null; document.getElementById('confir
       document.getElementById('qmTitle').innerText = titles[type] || '';
 
       const today = new Date().toISOString().split('T').at(0);
-      const scopeHtml = `
-        <select id="qmScope">
-          <option value="General">${isAr ? 'نطاق العمل: عام' : 'Scope: General'}</option>
-          <option value="Excavation">${isAr ? 'حفريات' : 'Excavation'}</option>
-          <option value="Concrete">${isAr ? 'باطون وحديد' : 'Concrete & Steel'}</option>
-          <option value="Masonry">${isAr ? 'بناء وتلبيس' : 'Masonry & Plaster'}</option>
-          <option value="Electrical">${isAr ? 'كهرباء' : 'Electrical'}</option>
-          <option value="Plumbing">${isAr ? 'صحية' : 'Plumbing'}</option>
-          <option value="Finishing">${isAr ? 'تشطيبات ودهان' : 'Finishing & Paint'}</option>
-        </select>`;
+       const scopeHtml = `<select id="qmScope">${getScopeOptionsHtml(false)}</select>`;
+
 
       let fields = '';
       if (type === 'labor') {
@@ -1157,6 +1195,10 @@ function cancelConfirm() { pendingAction = null; document.getElementById('confir
         allProjects.map(p => `<option value="${p.id}">${p.project_name}</option>`).join('');
       if (prev && (prev === 'ALL' || allProjects.some(p => String(p.id) === String(prev)))) sel.value = prev;
       else if (allProjects.length) sel.value = allProjects.at(0).id;
+      const sf = document.getElementById('scopeFilterSelect');
+      if (sf) { const curS = sf.value || 'ALL'; sf.innerHTML = getScopeOptionsHtml(true); sf.value = curS; }
+      const midTab = document.getElementById(currentSubView === 'all' ? 'subBtnAll' : ('subBtn' + currentSubView.charAt(0).toUpperCase() + currentSubView.slice(1)));
+      if (midTab) setTimeout(() => midTab.scrollIntoView({ behavior: 'auto', inline: 'center', block: 'nearest' }), 50);
 
       renderFilteredView();
     }
