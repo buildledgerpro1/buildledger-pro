@@ -225,20 +225,23 @@
     const WHISH_PHONE = "+961 70 580 584";
   </script>
 
-  <header class="no-print" style="display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:8px; padding:10px 14px; max-width:1280px; margin:0 auto;">
-    <div style="display:flex; align-items:center; justify-content:flex-start; gap:6px;">
-      <button type="button" id="topLangToggleBtn" onclick="if(typeof toggleLanguage==='function'){toggleLanguage();}else if(typeof switchLang==='function'){switchLang();}else{const isAr=document.documentElement.lang!=='en';document.documentElement.lang=isAr?'en':'ar';document.documentElement.dir=isAr?'ltr':'rtl';document.querySelectorAll('[data-en]').forEach(el=>{el.innerHTML=isAr?el.getAttribute('data-en'):el.getAttribute('data-ar');});this.innerText=isAr?'🌐 عربي':'🌐 EN';}" class="btn-lang" style="background:rgba(255,255,255,0.12); color:#fff; border:1px solid rgba(255,255,255,0.3); border-radius:8px; white-space:nowrap; font-size:12px; font-weight:700; padding:6px 10px; cursor:pointer;" data-ar="🌐 EN" data-en="🌐 عربي">🌐 EN</button>
-    </div>
-    <div class="brand" dir="ltr" style="display:flex; align-items:center; justify-content:center; gap:8px; white-space:nowrap;">
-      <span class="badge" style="font-size:15px; padding:5px 9px;">BL</span>
-      <span style="font-size:clamp(18px, 2.5vw, 24px); font-weight:900; letter-spacing:-0.3px;">BuildLedger Pro</span>
-    </div>
-    <div class="nav-btns" style="display:flex; align-items:center; justify-content:flex-end; gap:6px; flex-wrap:wrap;">
-      <button id="finalConfirmProjBtn" onclick="finalConfirmActiveProject()" class="btn-lang hidden no-print" style="background:#d97706; color:#fff; border-color:#d97706; white-space:nowrap; font-size:12px; padding:6px 10px;"></button>
-      <button onclick="syncNow()" id="syncBtn" class="btn-lang hidden" style="background:#059669; color:#fff; border-color:#059669; white-space:nowrap; font-size:12px; padding:6px 10px;" data-ar="☁️ حفظ ومزامنة" data-en="☁️ Save & Sync">☁️ حفظ ومزامنة</button>
-      <button onclick="logout()" id="logoutBtn" class="btn-logout hidden" style="white-space:nowrap; font-size:12px; padding:6px 10px;" data-ar="خروج" data-en="Logout">خروج</button>
+   <header class="no-print" style="width:100%; background:#0f172a; padding:10px 12px; box-sizing:border-box;">
+    <div style="display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:6px; max-width:1280px; margin:0 auto;">
+      <div style="display:flex; align-items:center; justify-content:flex-start; gap:4px;">
+        <button type="button" id="topLangToggleBtn" onclick="if(typeof toggleLanguage==='function'){toggleLanguage();}else if(typeof switchLang==='function'){switchLang();}else{const isAr=document.documentElement.lang!=='en';document.documentElement.lang=isAr?'en':'ar';document.documentElement.dir=isAr?'ltr':'rtl';document.querySelectorAll('[data-en]').forEach(el=>{el.innerHTML=isAr?el.getAttribute('data-en'):el.getAttribute('data-ar');});this.innerText=isAr?'🌐 عربي':'🌐 EN';}const isEnNow=document.documentElement.lang==='en';document.querySelectorAll('[data-en-ph]').forEach(el=>{el.placeholder=isEnNow?el.getAttribute('data-en-ph'):el.getAttribute('data-ar-ph');});const emEl=document.getElementById('authEmail')||document.querySelector('input[type=email]');if(emEl)emEl.placeholder=isEnNow?'Email Address':'البريد الإلكتروني';const pwEl=document.getElementById('authPassword')||document.querySelector('input[type=password]');if(pwEl)pwEl.placeholder=isEnNow?'Password':'كلمة المرور';" class="btn-lang" style="background:rgba(255,255,255,0.12); color:#fff; border:1px solid rgba(255,255,255,0.3); border-radius:8px; white-space:nowrap; font-size:12px; font-weight:700; padding:5px 8px; cursor:pointer;" data-ar="🌐 EN" data-en="🌐 عربي">🌐 EN</button>
+      </div>
+      <div class="brand" dir="ltr" style="display:flex; align-items:center; justify-content:center; gap:6px; white-space:nowrap;">
+        <span class="badge" style="font-size:13px; padding:4px 7px;">BL</span>
+        <span style="font-size:clamp(15px, 4vw, 23px); font-weight:900; letter-spacing:-0.3px;">BuildLedger Pro</span>
+      </div>
+      <div class="nav-btns" style="display:flex; align-items:center; justify-content:flex-end; gap:4px; flex-wrap:wrap;">
+        <button id="finalConfirmProjBtn" onclick="finalConfirmActiveProject()" class="btn-lang hidden no-print" style="background:#d97706; color:#fff; border-color:#d97706; white-space:nowrap; font-size:11px; padding:5px 8px;"></button>
+        <button onclick="syncNow()" id="syncBtn" class="btn-lang hidden" style="background:#059669; color:#fff; border-color:#059669; white-space:nowrap; font-size:11px; padding:5px 8px;" data-ar="☁️ حفظ ومزامنة" data-en="☁️ Save & Sync">☁️ حفظ ومزامنة</button>
+        <button onclick="logout()" id="logoutBtn" class="btn-logout hidden" style="white-space:nowrap; font-size:11px; padding:5px 8px;" data-ar="خروج" data-en="Logout">خروج</button>
+      </div>
     </div>
   </header>
+
 
 
 
