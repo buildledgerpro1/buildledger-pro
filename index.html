@@ -2217,7 +2217,7 @@ document.querySelectorAll('#scopeFilterSelect option').forEach(opt => {
       a.download = (data.meta.project || 'BOQ_Quotation').replace(/\s+/g, '_') + '.xlsx';
       a.click();
     }
-    async function downloadBoqPdf() {
+       async function downloadBoqPdf() {
       const { data } = getBoqStore();
       if (!data.confirmed) return alert('Please click Confirm Page first.');
       const el = document.getElementById('boqCard');
@@ -2225,22 +2225,52 @@ document.querySelectorAll('#scopeFilterSelect option').forEach(opt => {
 
       const noPrints = el.querySelectorAll('.no-print');
       noPrints.forEach(n => n.style.display = 'none');
-      const origWidth = el.style.width;
-      el.style.width = '1040px';
 
-      const fileName = (data.meta.project || 'BOQ_Offer').replace(/\s+/g, '_') + '.pdf';
-      await html2pdf().set({
-        margin: 6,
-        filename: fileName,
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true, windowWidth: 1080 },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' },
-        pagebreak: { mode: ['avoid-all', 'css'] }
-      }).from(el).save();
+      const clone = el.cloneNode(true);
+      clone.style.width = '980px';
+      clone.style.maxWidth = '980px';
+      clone.style.background = '#ffffff';
+      clone.style.padding = '12px';
 
-      el.style.width = origWidth;
-      noPrints.forEach(n => n.style.display = '');
-    }
+      const origFields = el.querySelectorAll('input, select, textarea');
+      const cloneFields = clone.querySelectorAll('input, select, textarea');
+      origFields.forEach((orig, i) => {
+        const cf = cloneFields[i];
+        if (!cf) return;
+        const val = orig.tagName === 'SELECT'
+          ? (orig.options[orig.selectedIndex]?.text || orig.value)
+          : orig.value;
+        const span = document.createElement('span');
+        span.textContent = val;
+        span.style.fontWeight = '600';
+        span.style.fontSize = '11px';
+        cf.replaceWith(span);
+      });
+
+      const holder = document.createElement('div');
+      holder.style.position = 'fixed';
+      holder.style.left = '-9999px';
+      holder.style.top = '0';
+      holder.appendChild(clone);
+      document.body.appendChild(holder);
+
+      try {
+        const fileName = (data.meta.project || 'BOQ_Offer').replace(/\s+/g, '_') + '.pdf';
+        await html2pdf().set({
+          margin: 5,
+          filename: fileName,
+          image: { type: 'jpeg', quality: 0.95 },
+          html2canvas: { scale: 1.5, useCORS: true, logging: false },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
+        }).from(clone).save();
+      } catch (err) {
+        console.error(err);
+        window.print();
+      } finally {
+        document.body.removeChild(holder);
+        noPrints.forEach(n => n.style.display = '');
+      }
+  
 
 
   </script>
