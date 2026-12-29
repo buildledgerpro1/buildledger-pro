@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.buildledgerpro1.twa",
+        "sha256_cert_fingerprints": ["EC:BD:73:18:19:31:81:D3:8F:14:15:C1:EB:91:2F:A4:DF:E5:F8:45:CB:4F:24:20:C0:AE:F0:5E:8D:BC:6E:86"]
+      }
+    }]
