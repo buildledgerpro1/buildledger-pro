@@ -473,7 +473,16 @@
           </select>
         </div>
 
-        <h4 style="background:#1e3a8a; color:#fff; padding:8px 12px; border-radius:6px 6px 0 0; font-size:13px; margin:0;" data-ar="1. جدول الكميات الرئيسي (BOQ)" data-en="1. MAIN OFFERS BOQ">1. MAIN OFFERS BOQ</h4>
+                <div style="background:#1e3a8a; color:#fff; padding:6px 10px; border-radius:6px 6px 0 0; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+          <span style="font-size:13px; font-weight:800;" data-ar="1. جدول الكميات الرئيسي (BOQ)" data-en="1. MAIN OFFERS BOQ">1. MAIN OFFERS BOQ</span>
+          <div style="display:flex; gap:5px; align-items:center;" class="no-print">
+            <button onclick="addCustomBoqScope()" style="background:#f59e0b; color:#0f172a; border:none; border-radius:5px; padding:3px 8px; font-size:11px; font-weight:800; cursor:pointer;" data-ar="+ نطاق" data-en="+ Scope">+ Scope</button>
+            <button onclick="removeCustomBoqScope()" style="background:#fee2e2; color:#991b1b; border:none; border-radius:5px; padding:3px 8px; font-size:11px; font-weight:800; cursor:pointer;" data-ar="- نطاق" data-en="- Scope">- Scope</button>
+            <button onclick="addBoqRow('boq')" style="background:#16a34a; color:#fff; border:none; border-radius:5px; padding:3px 9px; font-size:12px; font-weight:800; cursor:pointer;">+</button>
+            <button onclick="removeLastBoqRow('boq')" style="background:#dc2626; color:#fff; border:none; border-radius:5px; padding:3px 9px; font-size:12px; font-weight:800; cursor:pointer;">-</button>
+          </div>
+        </div>
+
         <div class="table-wrap" style="margin-bottom:16px;">
           <table id="boqMainTable" style="width:100%; font-size:12px; border-collapse:collapse;">
             <thead>
@@ -498,7 +507,14 @@
           </table>
         </div>
 
-        <h4 style="background:#1e3a8a; color:#fff; padding:8px 12px; border-radius:6px 6px 0 0; font-size:13px; margin:0;" data-ar="2. الأوامر التغييرية (Variations - VO)" data-en="2. VARIATION ORDERS (VO)">2. VARIATION ORDERS (VO)</h4>
+               <div style="background:#1e3a8a; color:#fff; padding:6px 10px; border-radius:6px 6px 0 0; display:flex; justify-content:space-between; align-items:center; gap:6px;">
+          <span style="font-size:13px; font-weight:800;" data-ar="2. الأوامر التغييرية (Variations - VO)" data-en="2. VARIATION ORDERS (VO)">2. VARIATION ORDERS (VO)</span>
+          <div style="display:flex; gap:5px;" class="no-print">
+            <button onclick="addBoqRow('vo')" style="background:#16a34a; color:#fff; border:none; border-radius:5px; padding:3px 9px; font-size:12px; font-weight:800; cursor:pointer;">+</button>
+            <button onclick="removeLastBoqRow('vo')" style="background:#dc2626; color:#fff; border:none; border-radius:5px; padding:3px 9px; font-size:12px; font-weight:800; cursor:pointer;">-</button>
+          </div>
+        </div>
+
         <div class="table-wrap" style="margin-bottom:16px;">
           <table id="boqVoTable" style="width:100%; font-size:12px; border-collapse:collapse;">
             <thead>
@@ -560,9 +576,18 @@
 
           <div style="background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #cbd5e1; font-size:12px;">
             <div style="font-weight:800; color:#1e3a8a; margin-bottom:6px;">CLIENT PAYMENT MILESTONES</div>
-            <table style="width:100%; border-collapse:collapse; margin-bottom:10px;" id="boqMilestonesTable">
-              <tbody id="boqMilestonesBody"></tbody>
-            </table>
+                 <div style="width:100%; overflow-x:auto; margin-bottom:10px;">
+              <table style="width:100%; table-layout:fixed; border-collapse:collapse; font-size:11px;" id="boqMilestonesTable">
+                <colgroup>
+                  <col style="width:36px;" />
+                  <col style="width:auto;" />
+                  <col style="width:54px;" />
+                  <col style="width:66px;" />
+                </colgroup>
+                <tbody id="boqMilestonesBody"></tbody>
+              </table>
+            </div>
+
             <div style="font-weight:800; color:#1e3a8a; margin-bottom:4px;">NOTES &amp; LATE PAYMENT PENALTY CLAUSES</div>
             <textarea id="boqNotes" rows="3" oninput="saveBoqMeta()" style="width:100%; font-size:11px; padding:6px;">1. Validity: Prices valid for the days specified above; subject to revision thereafter.
 2. Late Payment Penalty: Delay &gt; 5 days allows work suspension, delivery extension &amp; 1.5% weekly delay fee.</textarea>
@@ -1826,15 +1851,22 @@ document.querySelectorAll('#scopeFilterSelect option').forEach(opt => {
       return { unitPrice, totalPrice };
     }
 
-    function toggleBoqInternalCols() {
-      boqHideInternal = !boqHideInternal;
-      document.querySelectorAll('.boq-internal-col').forEach(el => el.classList.toggle('hidden', boqHideInternal));
+      function applyBoqInternalVisibility() {
+      document.querySelectorAll('.boq-internal-col').forEach(el => {
+        el.style.display = boqHideInternal ? 'none' : '';
+      });
       const btn = document.getElementById('toggleInternalBtn');
       const isAr = currentLang === 'ar';
       if (btn) btn.innerText = boqHideInternal
         ? (isAr ? '👁️ إظهار التكلفة الداخلية' : '👁️ Show Internal Calc')
         : (isAr ? '🙈 إخفاء التكلفة الداخلية' : '🙈 Hide Internal Calc');
     }
+
+    function toggleBoqInternalCols() {
+      boqHideInternal = !boqHideInternal;
+      applyBoqInternalVisibility();
+    }
+
 
     function saveBoqMeta() {
       const { all, data } = getBoqStore();
@@ -1874,7 +1906,44 @@ document.querySelectorAll('#scopeFilterSelect option').forEach(opt => {
       data.confirmed = false;
       saveBoqStore(all);
       renderBoqView();
+    }    function removeLastBoqRow(type) {
+      const { all, data } = getBoqStore();
+      for (let i = data.items.length - 1; i >= 0; i--) {
+        if (data.items[i].type === type) {
+          data.items.splice(i, 1);
+          break;
+        }
+      }
+      data.confirmed = false;
+      saveBoqStore(all);
+      renderBoqView();
     }
+
+    function addCustomBoqScope() {
+      const en = prompt('Enter new Scope of Work (English):');
+      if (!en || !en.trim()) return;
+      const ar = prompt('أدخل اسم نطاق العمل الجديد (بالعربية):', en.trim()) || en.trim();
+      const id = 'CUSTOM_' + Date.now();
+      SCOPES_22.push({ id, en: en.trim(), ar: ar.trim(), custom: true });
+      localStorage.setItem('bl_custom_scopes', JSON.stringify(SCOPES_22.filter(s => s.custom)));
+      renderBoqView();
+    }
+
+    function removeCustomBoqScope() {
+      const customs = SCOPES_22.filter(s => s.custom);
+      if (!customs.length) return alert(currentLang === 'ar' ? 'لا يوجد نطاقات مخصصة لحذفها' : 'No custom scopes to remove.');
+      const last = customs[customs.length - 1];
+      const idx = SCOPES_22.findIndex(s => s.id === last.id);
+      if (idx > -1) SCOPES_22.splice(idx, 1);
+      localStorage.setItem('bl_custom_scopes', JSON.stringify(SCOPES_22.filter(s => s.custom)));
+      renderBoqView();
+    }
+
+    (function loadCustomScopes() {
+      const saved = JSON.parse(localStorage.getItem('bl_custom_scopes') || '[]');
+      saved.forEach(s => { if (!SCOPES_22.some(x => x.id === s.id)) SCOPES_22.push(s); });
+    })();
+
 
     function updateBoqOfferLog(i, field, val) {
       const { all, data } = getBoqStore();
@@ -1935,17 +2004,23 @@ document.querySelectorAll('#scopeFilterSelect option').forEach(opt => {
         grandAll += totalPrice;
         if (it.status === 'Confirmed') grandConf += totalPrice;
 
-        const code = it.type === 'boq'
-          ? 'BOQ-' + String(++boqCount).padStart(2, '0')
-          : 'VO-' + String(++voCount).padStart(2, '0');
+           const prefix = it.type === 'boq' ? 'BOQ-' : 'VO-';
+        const defaultNum = it.type === 'boq' ? ++boqCount : ++voCount;
+        const currentCode = it.code || (prefix + String(defaultNum).padStart(2, '0'));
+        const codeOpts = Array.from({ length: 30 }, (_, n) => {
+          const c = prefix + String(n + 1).padStart(2, '0');
+          return `<option value="${c}" ${currentCode === c ? 'selected' : ''}>${c}</option>`;
+        }).join('');
 
         const offerOpts = ['Offer 1', 'Offer 2', 'Offer 3', 'Offer 4', 'Offer 5'].map(o => `<option value="${o}" ${it.offer === o ? 'selected' : ''}>${o}</option>`).join('');
         const scopeOpts = SCOPES_22.map(s => `<option value="${s.id}" ${it.scope === s.id ? 'selected' : ''}>${isAr ? s.ar : s.en}</option>`).join('');
         const unitOpts = BOQ_UNITS.map(u => `<option value="${u}" ${it.unit === u ? 'selected' : ''}>${u}</option>`).join('');
         const statusBg = it.status === 'Confirmed' ? '#dcfce7' : '#fef9c3';
 
-        const row = `<tr style="border-bottom:1px solid #e2e8f0;">
-          <td style="padding:5px; font-weight:700;">${code}</td>
+               const row = `<tr style="border-bottom:1px solid #e2e8f0;">
+          <td style="padding:4px;"><select onchange="updateBoqItem(${idx},'code',this.value)" style="padding:3px; font-size:11px; font-weight:700;">${codeOpts}</select></td>
+
+
           <td style="padding:4px;"><select onchange="updateBoqItem(${idx},'offer',this.value)" style="padding:4px; font-size:11px;">${offerOpts}</select></td>
           <td style="padding:4px;"><select onchange="updateBoqItem(${idx},'scope',this.value)" style="padding:4px; font-size:11px; max-width:150px;">${scopeOpts}</select></td>
           <td style="padding:4px;"><input value="${it.desc || ''}" onchange="updateBoqItem(${idx},'desc',this.value)" style="padding:4px; font-size:11px; width:130px;" /></td>
@@ -2008,16 +2083,18 @@ document.querySelectorAll('#scopeFilterSelect option').forEach(opt => {
       document.getElementById('boqNetConf').innerText = '$' + netConf.toFixed(2);
 
       const baseMilestoneTotal = grandConf > 0 ? grandConf : grandAll;
-      document.getElementById('boqMilestonesBody').innerHTML = data.milestones.map((m, i) =>
+           document.getElementById('boqMilestonesBody').innerHTML = data.milestones.map((m, i) =>
         '<tr style="border-bottom:1px solid #e2e8f0;">' +
-          '<td style="padding:4px; font-weight:700;">' + m.id + '</td>' +
-          '<td style="padding:4px;">' + m.label + '</td>' +
-          '<td style="padding:4px;"><input type="number" value="' + m.pct + '" onchange="updateBoqMilestone(' + i + ',this.value)" style="width:45px; padding:2px; font-size:11px;" />%</td>' +
-          '<td style="padding:4px; font-weight:700; text-align:right;">$' + (baseMilestoneTotal * (m.pct / 100)).toFixed(2) + '</td>' +
+          '<td style="padding:4px 2px; font-weight:700; white-space:nowrap;">' + m.id + '</td>' +
+          '<td style="padding:4px 3px; line-height:1.2; word-break:break-word;">' + m.label + '</td>' +
+          '<td style="padding:4px 2px; white-space:nowrap;"><input type="number" value="' + m.pct + '" onchange="updateBoqMilestone(' + i + ',this.value)" style="width:36px; padding:2px; font-size:11px; text-align:center;" />%</td>' +
+          '<td style="padding:4px 2px; font-weight:700; text-align:right; white-space:nowrap;">$' + (baseMilestoneTotal * (m.pct / 100)).toFixed(2) + '</td>' +
         '</tr>'
       ).join('');
 
+      applyBoqInternalVisibility();
       updateBoqExportLock(!!data.confirmed);
+
     }
     async function exportProtectedBoqXlsx() {
       const { data } = getBoqStore();
