@@ -395,18 +395,18 @@
         <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;" class="no-print">
           <h3 id="ledgerSectionTitle" style="font-size:16px; font-weight:700;" data-ar="سجل العمليات المالية" data-en="Financial Ledger">سجل العمليات المالية</h3>
           <div style="display:flex; gap:6px; align-items:center;">
-            <button id="pageAddBtn" onclick="openPageQuickAdd()" class="btn-confirm-page hidden" style="background:#0f172a;" data-ar="➕ إضافة سجل" data-en="➕ Add Entry">➕ إضافة سجل</button>
-         <select id="scopeFilterSelect" onchange="renderFilteredView()" style="width:100%; margin-bottom:12px; font-weight:700;"></select>
+       <select id="scopeFilterSelect" onchange="renderFilteredView()" style="width:100%; margin-bottom:12px; font-weight:700;">
+  <option value="ALL" data-ar="كل نطاقات العمل" data-en="All Scopes of Work">كل نطاقات العمل</option>
+  <option value="Excavation" data-ar="حفريات" data-en="Excavation">حفريات</option>
+  <option value="Concrete" data-ar="باطون وحديد" data-en="Concrete & Steel">باطون وحديد</option>
+  <option value="Masonry" data-ar="بناء وتلبيس" data-en="Masonry & Plaster">بناء وتلبيس</option>
+  <option value="Electrical" data-ar="كهرباء" data-en="Electrical">كهرباء</option>
+  <option value="Plumbing" data-ar="صحية" data-en="Plumbing">صحية</option>
+  <option value="Finishing" data-ar="تشطيبات ودهان" data-en="Finishing & Paint">تشطيبات ودهان</option>
+  <option value="General" data-ar="عام" data-en="General">عام</option>
+</select>
 
-              <option value="ALL" data-ar="كل نطاقات العمل" data-en="All Scopes of Work">كل نطاقات العمل</option>
-              <option value="Excavation" data-ar="حفريات" data-en="Excavation">حفريات</option>
-              <option value="Concrete" data-ar="باطون وحديد" data-en="Concrete & Steel">باطون وحديد</option>
-              <option value="Masonry" data-ar="بناء وتلبيس" data-en="Masonry & Plaster">بناء وتلبيس</option>
-              <option value="Electrical" data-ar="كهرباء" data-en="Electrical">كهرباء</option>
-              <option value="Plumbing" data-ar="صحية" data-en="Plumbing">صحية</option>
-              <option value="Finishing" data-ar="تشطيبات ودهان" data-en="Finishing & Paint">تشطيبات ودهان</option>
-              <option value="General" data-ar="عام" data-en="General">عام</option>
-            </select>
+            
             <button onclick="switchSubView('pdf')" class="btn-primary" style="width:auto; padding:8px 14px; font-size:13px; margin-bottom:0;" data-ar="📄 معاينة PDF النهائي" data-en="📄 Final PDF Page">📄 معاينة PDF النهائي</button>
           </div>
         </div>
@@ -463,12 +463,12 @@
       { id: 'Landscaping & External Works', ar: '22. تنسيق حدائق وأعمال خارجية', en: '22. Landscaping & External Works' },
       { id: 'General', ar: 'عام (General)', en: 'General' }
     ];
-    function getScopeOptionsHtml(includeAll) {
-      
-      const isAr = currentLang === 'ar';
-      const allOpt = includeAll ? `<option value="ALL">${isAr ? 'كل نطاقات العمل (22)' : 'All Scopes of Work (22)'}</option>` : '';
-      return allOpt + SCOPES_22.map(s => `<option value="${s.id}">${isAr ? s.ar : s.en}</option>`).join('');
-    }
+  function getScopeOptionsHtml(includeAll) {
+    const isAr = currentLang === 'ar';
+    const allOpt = includeAll ? `<option value="ALL" data-ar="كل نطاقات العمل (22)" data-en="All Scopes of Work (22)">${isAr ? 'كل نطاقات العمل (22)' : 'All Scopes of Work (22)'}</option>` : '';
+    return allOpt + SCOPES_22.map(s => `<option value="${s.id}" data-ar="${s.ar}" data-en="${s.en}">${isAr ? s.ar : s.en}</option>`).join('');
+}
+
 
     const LABOR_ROLES = [
       { id: 'Foreman', ar: 'رئيس ورشة (Foreman)', en: 'Foreman' },
@@ -565,8 +565,12 @@
       });
       document.querySelectorAll('[data-ph-ar]').forEach(el => {
         el.placeholder = el.getAttribute('data-ph-' + currentLang);
-      });
-    }
+    });
+    document.querySelectorAll('option[data-ar]').forEach(opt => {
+        opt.textContent = opt.getAttribute('data-' + currentLang) || opt.textContent;
+    });
+}
+
 
     function toggleLang() {
       currentLang = currentLang === 'ar' ? 'en' : 'ar';
@@ -577,7 +581,10 @@
         sel.innerHTML = `<option value="ALL">${currentLang === 'ar' ? 'كل المشاريع (الإجمالي)' : 'All Projects (Total)'}</option>` +
           allProjects.map(p => `<option value="${p.id}">${p.project_name}</option>`).join('');
         if (prev) sel.value = prev;
-      }
+      } 
+      const sf = document.getElementById('scopeFilterSelect');
+    if (sf) { const curS = sf.value || 'ALL'; sf.innerHTML = getScopeOptionsHtml(true); sf.value = curS; }
+
       renderFilteredView();
       renderArchiveList();
     }
@@ -1086,7 +1093,11 @@ function cancelConfirm() { pendingAction = null; document.getElementById('confir
 
       document.getElementById('scopeFilterSelect').classList.toggle('hidden', isPdf);
 
-      const isAr = currentLang === 'ar';
+  const isAr = currentLang === 'ar';
+document.querySelectorAll('#scopeFilterSelect option').forEach(opt => {
+    opt.textContent = isAr ? (opt.dataset.ar || opt.textContent) : (opt.dataset.en || opt.textContent);
+});
+
       const labels = {
         labor: isAr ? '👷 صفحة سجل العمالة اليومي' : '👷 Daily Labor Roster Page',
         sub: isAr ? '🏗️ صفحة المقاولين الثانويين' : '🏗️ Subcontractors Page',
