@@ -171,6 +171,42 @@
     .pdf-sel-btn { min-width: 0 !important; font-size: 13px !important; padding: 10px 8px !important; }
     .table-wrap { width: 100% !important; max-width: 100% !important; overflow-x: auto !important; display: block !important; }
     #topPdfShortcut { display: none !important; }
+/* BOQ Typography & Print Layout */
+#boqCard { font-size: 14px !important; }
+#boqCard input, #boqCard select, #boqCard textarea { font-size: 13px !important; }
+#boqMainTable th, #boqVoTable th { font-size: 13px !important; white-space: nowrap; }
+#boqMainTable th.boq-internal-col, #boqVoTable th.boq-internal-col {
+  background: #334155 !important;
+  color: #ffffff !important;
+}
+#boqMilestonesTable { font-size: 13px !important; }
+#boqMilestonesTable input { width: 58px !important; padding: 4px !important; font-size: 13px !important; text-align: center; }
+
+@media print {
+  body * { visibility: hidden; }
+  #boqCard, #boqCard * { visibility: visible; }
+  #boqCard {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100% !important;
+    min-width: 960px !important;
+    margin: 0 !important;
+    padding: 10px !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+  #boqCard .no-print { display: none !important; }
+  #boqCard .table-wrap { overflow: visible !important; }
+  #boqCard select, #boqCard input, #boqCard textarea {
+    border: none !important;
+    background: transparent !important;
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    padding: 2px !important;
+    color: #000 !important;
+  }
+}
 
   </style>
 </head>
@@ -493,10 +529,11 @@
                 <th style="padding:6px;">Description</th>
                 <th style="padding:6px;">Unit</th>
                 <th style="padding:6px;">Qty</th>
-                <th class="boq-internal-col" style="padding:6px; background:#334155;">Unit Cost</th>
-                <th class="boq-internal-col" style="padding:6px; background:#334155;">Waste %</th>
-                <th class="boq-internal-col" style="padding:6px; background:#334155;">Ovh %</th>
-                <th class="boq-internal-col" style="padding:6px; background:#334155;">Profit %</th>
+                               <th class="boq-internal-col" style="padding:7px; background:#334155 !important; color:#fff !important;">Unit Cost</th>
+                <th class="boq-internal-col" style="padding:7px; background:#334155 !important; color:#fff !important;">Waste %</th>
+                <th class="boq-internal-col" style="padding:7px; background:#334155 !important; color:#fff !important;">Ovh %</th>
+                <th class="boq-internal-col" style="padding:7px; background:#334155 !important; color:#fff !important;">Profit %</th>
+
                 <th style="padding:6px;">Unit Price</th>
                 <th style="padding:6px;">Total Price</th>
                 <th style="padding:6px;">Status</th>
@@ -524,10 +561,11 @@
                 <th style="padding:6px;">Scope of Work</th>
                 <th style="padding:6px;">Description</th>
                 <th style="padding:6px;">Unit</th>
-                <th style="padding:6px;">Qty</th>
-                <th class="boq-internal-col" style="padding:6px; background:#334155;">Unit Cost</th>
-                <th class="boq-internal-col" style="padding:6px; background:#334155;">Waste %</th>
-                <th class="boq-internal-col" style="padding:6px; background:#334155;">Ovh %</th>
+                             <th class="boq-internal-col" style="padding:7px; background:#334155 !important; color:#fff !important;">Unit Cost</th>
+                <th class="boq-internal-col" style="padding:7px; background:#334155 !important; color:#fff !important;">Waste %</th>
+                <th class="boq-internal-col" style="padding:7px; background:#334155 !important; color:#fff !important;">Ovh %</th>
+                <th class="boq-internal-col" style="padding:7px; background:#334155 !important; color:#fff !important;">Profit %</th>
+
                 <th class="boq-internal-col" style="padding:6px; background:#334155;">Profit %</th>
                 <th style="padding:6px;">Unit Price</th>
                 <th style="padding:6px;">Total Price</th>
@@ -579,10 +617,11 @@
                  <div style="width:100%; overflow-x:auto; margin-bottom:10px;">
               <table style="width:100%; table-layout:fixed; border-collapse:collapse; font-size:11px;" id="boqMilestonesTable">
                 <colgroup>
-                  <col style="width:36px;" />
+                                <col style="width:42px;" />
                   <col style="width:auto;" />
-                  <col style="width:54px;" />
-                  <col style="width:66px;" />
+                  <col style="width:76px;" />
+                  <col style="width:82px;" />
+
                 </colgroup>
                 <tbody id="boqMilestonesBody"></tbody>
               </table>
@@ -2017,15 +2056,14 @@ document.querySelectorAll('#scopeFilterSelect option').forEach(opt => {
         const unitOpts = BOQ_UNITS.map(u => `<option value="${u}" ${it.unit === u ? 'selected' : ''}>${u}</option>`).join('');
         const statusBg = it.status === 'Confirmed' ? '#dcfce7' : '#fef9c3';
 
-               const row = `<tr style="border-bottom:1px solid #e2e8f0;">
-          <td style="padding:4px;"><select onchange="updateBoqItem(${idx},'code',this.value)" style="padding:3px; font-size:11px; font-weight:700;">${codeOpts}</select></td>
+                   const row = `<tr style="border-bottom:1px solid #e2e8f0;">
+          <td style="padding:4px;"><select onchange="updateBoqItem(${idx},'code',this.value)" style="padding:5px; font-size:13px; font-weight:700; min-width:84px;">${codeOpts}</select></td>
+          <td style="padding:4px;"><select onchange="updateBoqItem(${idx},'offer',this.value)" style="padding:5px; font-size:13px; min-width:86px;">${offerOpts}</select></td>
+          <td style="padding:4px;"><select onchange="updateBoqItem(${idx},'scope',this.value)" style="padding:5px; font-size:13px; min-width:155px; max-width:200px;">${scopeOpts}</select></td>
+          <td style="padding:4px;"><input value="${it.desc || ''}" onchange="updateBoqItem(${idx},'desc',this.value)" style="padding:5px; font-size:13px; min-width:140px;" /></td>
+          <td style="padding:4px;"><select onchange="updateBoqItem(${idx},'unit',this.value)" style="padding:5px; font-size:13px; min-width:64px;">${unitOpts}</select></td>
+          <td style="padding:4px;"><input type="number" step="0.01" value="${it.qty}" onchange="updateBoqItem(${idx},'qty',this.value)" style="width:68px; padding:5px; font-size:13px;" /></td>
 
-
-          <td style="padding:4px;"><select onchange="updateBoqItem(${idx},'offer',this.value)" style="padding:4px; font-size:11px;">${offerOpts}</select></td>
-          <td style="padding:4px;"><select onchange="updateBoqItem(${idx},'scope',this.value)" style="padding:4px; font-size:11px; max-width:150px;">${scopeOpts}</select></td>
-          <td style="padding:4px;"><input value="${it.desc || ''}" onchange="updateBoqItem(${idx},'desc',this.value)" style="padding:4px; font-size:11px; width:130px;" /></td>
-          <td style="padding:4px;"><select onchange="updateBoqItem(${idx},'unit',this.value)" style="padding:4px; font-size:11px;">${unitOpts}</select></td>
-          <td style="padding:4px;"><input type="number" step="0.01" value="${it.qty}" onchange="updateBoqItem(${idx},'qty',this.value)" style="width:60px; padding:4px; font-size:11px;" /></td>
           <td class="boq-internal-col ${boqHideInternal ? 'hidden' : ''}" style="padding:4px; background:#f8fafc;"><input type="number" step="0.01" value="${it.cost}" onchange="updateBoqItem(${idx},'cost',this.value)" style="width:65px; padding:4px; font-size:11px;" /></td>
           <td class="boq-internal-col ${boqHideInternal ? 'hidden' : ''}" style="padding:4px; background:#f8fafc;"><input type="number" step="0.1" value="${it.waste}" onchange="updateBoqItem(${idx},'waste',this.value)" style="width:50px; padding:4px; font-size:11px;" /></td>
           <td class="boq-internal-col ${boqHideInternal ? 'hidden' : ''}" style="padding:4px; background:#f8fafc;"><input type="number" step="0.1" value="${it.ovh}" onchange="updateBoqItem(${idx},'ovh',this.value)" style="width:50px; padding:4px; font-size:11px;" /></td>
@@ -2083,12 +2121,12 @@ document.querySelectorAll('#scopeFilterSelect option').forEach(opt => {
       document.getElementById('boqNetConf').innerText = '$' + netConf.toFixed(2);
 
       const baseMilestoneTotal = grandConf > 0 ? grandConf : grandAll;
-           document.getElementById('boqMilestonesBody').innerHTML = data.milestones.map((m, i) =>
+              document.getElementById('boqMilestonesBody').innerHTML = data.milestones.map((m, i) =>
         '<tr style="border-bottom:1px solid #e2e8f0;">' +
-          '<td style="padding:4px 2px; font-weight:700; white-space:nowrap;">' + m.id + '</td>' +
-          '<td style="padding:4px 3px; line-height:1.2; word-break:break-word;">' + m.label + '</td>' +
-          '<td style="padding:4px 2px; white-space:nowrap;"><input type="number" value="' + m.pct + '" onchange="updateBoqMilestone(' + i + ',this.value)" style="width:36px; padding:2px; font-size:11px; text-align:center;" />%</td>' +
-          '<td style="padding:4px 2px; font-weight:700; text-align:right; white-space:nowrap;">$' + (baseMilestoneTotal * (m.pct / 100)).toFixed(2) + '</td>' +
+          '<td style="padding:5px 2px; font-weight:700; white-space:nowrap;">' + m.id + '</td>' +
+          '<td style="padding:5px 4px; line-height:1.25; word-break:break-word;">' + m.label + '</td>' +
+          '<td style="padding:5px 2px; white-space:nowrap;"><input type="number" value="' + m.pct + '" onchange="updateBoqMilestone(' + i + ',this.value)" style="width:54px; padding:4px; font-size:13px; text-align:center;" />%</td>' +
+          '<td style="padding:5px 2px; font-weight:700; text-align:right; white-space:nowrap;">$' + (baseMilestoneTotal * (m.pct / 100)).toFixed(2) + '</td>' +
         '</tr>'
       ).join('');
 
