@@ -648,19 +648,11 @@
 
         <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:flex-end; margin-top:18px; padding-top:14px; border-top:2px solid #e2e8f0;" class="no-print">
           <button id="boqConfirmBtn" onclick="confirmBoqPage()" class="btn-primary" style="width:auto; background:#16a34a; padding:10px 18px; margin:0;" data-ar="✅ تأكيد الصفحة لفتح التصدير" data-en="✅ Confirm Page to Unlock Export">✅ Confirm Page to Unlock Export</button>
-          <button id="boqPrintBtn" onclick="window.print()" disabled style="opacity:0.45; padding:10px 16px; border-radius:8px; border:none; background:#0f172a; color:#fff; font-weight:700; cursor:not-allowed;" data-ar="🖨️ طباعة / حفظ PDF" data-en="🖨️ Print / Save PDF">🖨️ Print / Save PDF</button>
+          <button id="boqPrintBtn" onclick="downloadBoqPdf()" disabled style="opacity:0.45; padding:10px 16px; border-radius:8px; border:none; background:#0f172a; color:#fff; font-weight:700; cursor:not-allowed;" data-ar="🖨️ طباعة / حفظ PDF" data-en="🖨️ Print / Save PDF">🖨️ Print / Save PDF</button>
           <button id="boqXlsxBtn" onclick="exportProtectedBoqXlsx()" disabled style="opacity:0.45; padding:10px 16px; border-radius:8px; border:none; background:#1d4ed8; color:#fff; font-weight:700; cursor:not-allowed;" data-ar="📊 تصدير Excel محمي (.xlsx)" data-en="📊 Export Protected .xlsx">📊 Export Protected .xlsx</button>
         </div>
       </div>
 
-
-
-      <div class="card no-print">
-        <h3 style="font-size:15px; font-weight:700; margin-bottom:8px;" data-ar="خطة التطوير القادمة (Phases 2–4)" data-en="Upcoming Roadmap (Phases 2–4)">خطة التطوير القادمة (Phases 2–4)</h3>
-        <div class="todo-item"><span data-ar="📄 Phase 2: جدول الكميات وعرض السعر (BOQ Offer Printable) + سجل الحضور اليومي للعمال" data-en="📄 Phase 2: Printable BOQ Offer + Daily Labor Roster (Present/Absent)">📄 Phase 2: جدول الكميات وعرض السعر (BOQ Offer Printable) + سجل الحضور اليومي للعمال</span><span class="todo-badge">Next</span></div>
-        <div class="todo-item"><span data-ar="🏗️ Phase 3: تصنيف المقاولين والمواد حسب نطاق العمل (Scope of Work) + لوحة تحكم تفاعلية" data-en="🏗️ Phase 3: Subcontractors & Materials by Scope of Work + Dynamic Dashboard">🏗️ Phase 3: تصنيف المقاولين والمواد حسب نطاق العمل (Scope of Work) + لوحة تحكم تفاعلية</span><span class="todo-badge">Phase 3</span></div>
-        <div class="todo-item"><span data-ar="📞 Phase 4: اجتماع واتساب مباشر مع العميل + تدوين ملاحظات الاجتماع" data-en="📞 Phase 4: Live WhatsApp Client Meeting + Auto Meeting Notes">📞 Phase 4: اجتماع واتساب مباشر مع العميل + تدوين ملاحظات الاجتماع</span><span class="todo-badge">Phase 4</span></div>
-      </div>
     </div>
   </section>
   <div id="quickModal" class="modal-backdrop hidden no-print">
@@ -2222,6 +2214,30 @@ document.querySelectorAll('#scopeFilterSelect option').forEach(opt => {
       a.href = URL.createObjectURL(blob);
       a.download = (data.meta.project || 'BOQ_Quotation').replace(/\s+/g, '_') + '.xlsx';
       a.click();
+    }
+    async function downloadBoqPdf() {
+      const { data } = getBoqStore();
+      if (!data.confirmed) return alert('Please click Confirm Page first.');
+      const el = document.getElementById('boqCard');
+      if (typeof html2pdf === 'undefined') return window.print();
+
+      const noPrints = el.querySelectorAll('.no-print');
+      noPrints.forEach(n => n.style.display = 'none');
+      const origWidth = el.style.width;
+      el.style.width = '1040px';
+
+      const fileName = (data.meta.project || 'BOQ_Offer').replace(/\s+/g, '_') + '.pdf';
+      await html2pdf().set({
+        margin: 6,
+        filename: fileName,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true, windowWidth: 1080 },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' },
+        pagebreak: { mode: ['avoid-all', 'css'] }
+      }).from(el).save();
+
+      el.style.width = origWidth;
+      noPrints.forEach(n => n.style.display = '');
     }
 
 
