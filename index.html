@@ -18,7 +18,15 @@
       };
       document.head.appendChild(s);
     })();
+   </script>
+  <script>
+    (function() {
+      const x = document.createElement('script');
+      x.src = ['https://cdn', 'jsdelivr', 'net/npm/exceljs@4.4.0/dist/exceljs.min.js'].join('.');
+      document.head.appendChild(x);
+    })();
   </script>
+
 
 
   <style>
@@ -294,6 +302,8 @@
         <button id="subBtnAll" onclick="switchSubView('all')" class="sub-tab active" data-ar="📊 لوحة التحكم" data-en="📊 Dashboard">📊 Dashboard</button>
         <button id="subBtnSup" onclick="switchSubView('sup')" class="sub-tab" data-ar="🚚 الموردون" data-en="🚚 Suppliers">🚚 Suppliers</button>
         <button id="subBtnMat" onclick="switchSubView('mat')" class="sub-tab" data-ar="🧱 المواد" data-en="🧱 Materials">🧱 Materials</button>
+                <button id="subBtnBoq" onclick="switchSubView('boq')" class="sub-tab" data-ar="📋 عرض الأسعار BOQ" data-en="📋 BOQ Offer">📋 BOQ Offer</button>
+
         <button id="subBtnPdf" onclick="switchSubView('pdf')" class="sub-tab" style="background:#0f172a; color:#fff;" data-ar="📄 PDF النهائي" data-en="📄 Final PDF">📄 Final PDF</button>
       </div>
 
@@ -411,6 +421,172 @@
           </div>
         </div>
         <div id="ledgerContainer" class="table-wrap"></div>
+      </div>
+      <div id="boqCard" class="card hidden">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:14px;" class="no-print">
+          <h3 style="font-size:17px; font-weight:800; color:#0f172a;" data-ar="📋 جدول الكميات وعروض الأسعار (BOQ)" data-en="📋 Multi-Offer BOQ & Quotation">📋 Multi-Offer BOQ & Quotation</h3>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <button id="toggleInternalBtn" onclick="toggleBoqInternalCols()" class="sub-tab" style="background:#f1f5f9; border:1px solid #cbd5e1;" data-ar="🙈 إخفاء التكلفة الداخلية" data-en="🙈 Hide Internal Calc">🙈 Hide Internal Calc</button>
+            <button onclick="addBoqRow('boq')" class="btn-primary" style="width:auto; padding:8px 12px; font-size:12px; margin:0;" data-ar="+ بند BOQ" data-en="+ BOQ Item">+ BOQ Item</button>
+            <button onclick="addBoqRow('vo')" class="sub-tab" style="background:#e0f2fe; color:#0369a1; border:1px solid #bae6fd;" data-ar="+ أمر تغييري VO" data-en="+ VO Item">+ VO Item</button>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px; margin-bottom:16px; background:#f8fafc; padding:12px; border-radius:10px; border:1px solid #e2e8f0;">
+          <div style="display:grid; gap:6px;">
+            <div style="font-weight:800; font-size:13px; color:#1e3a8a;" data-ar="بيانات المقاول والمشروع" data-en="CONTRACTOR & PROJECT DETAILS">CONTRACTOR & PROJECT DETAILS</div>
+            <input id="boqCompany" oninput="saveBoqMeta()" placeholder="Company Name / اسم الشركة" style="padding:6px 8px; font-size:13px;" />
+            <input id="boqContractor" oninput="saveBoqMeta()" placeholder="Contractor Name / اسم المقاول" style="padding:6px 8px; font-size:13px;" />
+            <input id="boqPhone" oninput="saveBoqMeta()" placeholder="Phone / WhatsApp (+961...)" style="padding:6px 8px; font-size:13px;" />
+            <input id="boqEmail" oninput="saveBoqMeta()" placeholder="Email Address / البريد الإلكتروني" style="padding:6px 8px; font-size:13px;" />
+            <input id="boqProject" oninput="saveBoqMeta()" placeholder="Project Name / اسم المشروع" style="padding:6px 8px; font-size:13px;" />
+            <input id="boqClient" oninput="saveBoqMeta()" placeholder="Client Name / اسم العميل" style="padding:6px 8px; font-size:13px;" />
+          </div>
+
+          <div class="table-wrap">
+            <div style="font-weight:800; font-size:13px; color:#1e3a8a; margin-bottom:6px;" data-ar="سجل العروض (عرض 1 إلى 5)" data-en="OFFERS LOG (OFFER 1 TO 5)">OFFERS LOG (OFFER 1 TO 5)</div>
+            <table style="width:100%; font-size:12px; border-collapse:collapse;">
+              <thead>
+                <tr style="background:#1e3a8a; color:#fff;">
+                  <th style="padding:5px;">Offer #</th>
+                  <th style="padding:5px;">Date</th>
+                  <th style="padding:5px;">Valid Days</th>
+                  <th style="padding:5px;">Expiry</th>
+                  <th style="padding:5px;">Total ($)</th>
+                  <th style="padding:5px;">Status</th>
+                </tr>
+              </thead>
+              <tbody id="boqOffersLogBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:10px;" class="no-print">
+          <label style="font-size:13px; font-weight:700;" data-ar="تصفية حسب العرض:" data-en="Filter Offer:">Filter Offer:</label>
+          <select id="boqOfferFilter" onchange="renderBoqView()" style="padding:6px 10px; font-weight:700;">
+            <option value="ALL">All Offers (1–5)</option>
+            <option value="Offer 1">Offer 1</option>
+            <option value="Offer 2">Offer 2</option>
+            <option value="Offer 3">Offer 3</option>
+            <option value="Offer 4">Offer 4</option>
+            <option value="Offer 5">Offer 5</option>
+          </select>
+        </div>
+
+        <h4 style="background:#1e3a8a; color:#fff; padding:8px 12px; border-radius:6px 6px 0 0; font-size:13px; margin:0;" data-ar="1. جدول الكميات الرئيسي (BOQ)" data-en="1. MAIN OFFERS BOQ">1. MAIN OFFERS BOQ</h4>
+        <div class="table-wrap" style="margin-bottom:16px;">
+          <table id="boqMainTable" style="width:100%; font-size:12px; border-collapse:collapse;">
+            <thead>
+              <tr style="background:#0f172a; color:#fff;">
+                <th style="padding:6px;">ID</th>
+                <th style="padding:6px;">Offer #</th>
+                <th style="padding:6px;">Scope of Work</th>
+                <th style="padding:6px;">Description</th>
+                <th style="padding:6px;">Unit</th>
+                <th style="padding:6px;">Qty</th>
+                <th class="boq-internal-col" style="padding:6px; background:#334155;">Unit Cost</th>
+                <th class="boq-internal-col" style="padding:6px; background:#334155;">Waste %</th>
+                <th class="boq-internal-col" style="padding:6px; background:#334155;">Ovh %</th>
+                <th class="boq-internal-col" style="padding:6px; background:#334155;">Profit %</th>
+                <th style="padding:6px;">Unit Price</th>
+                <th style="padding:6px;">Total Price</th>
+                <th style="padding:6px;">Status</th>
+                <th class="no-print" style="padding:6px;">×</th>
+              </tr>
+            </thead>
+            <tbody id="boqMainBody"></tbody>
+          </table>
+        </div>
+
+        <h4 style="background:#1e3a8a; color:#fff; padding:8px 12px; border-radius:6px 6px 0 0; font-size:13px; margin:0;" data-ar="2. الأوامر التغييرية (Variations - VO)" data-en="2. VARIATION ORDERS (VO)">2. VARIATION ORDERS (VO)</h4>
+        <div class="table-wrap" style="margin-bottom:16px;">
+          <table id="boqVoTable" style="width:100%; font-size:12px; border-collapse:collapse;">
+            <thead>
+              <tr style="background:#0f172a; color:#fff;">
+                <th style="padding:6px;">ID</th>
+                <th style="padding:6px;">Offer #</th>
+                <th style="padding:6px;">Scope of Work</th>
+                <th style="padding:6px;">Description</th>
+                <th style="padding:6px;">Unit</th>
+                <th style="padding:6px;">Qty</th>
+                <th class="boq-internal-col" style="padding:6px; background:#334155;">Unit Cost</th>
+                <th class="boq-internal-col" style="padding:6px; background:#334155;">Waste %</th>
+                <th class="boq-internal-col" style="padding:6px; background:#334155;">Ovh %</th>
+                <th class="boq-internal-col" style="padding:6px; background:#334155;">Profit %</th>
+                <th style="padding:6px;">Unit Price</th>
+                <th style="padding:6px;">Total Price</th>
+                <th style="padding:6px;">Status</th>
+                <th class="no-print" style="padding:6px;">×</th>
+              </tr>
+            </thead>
+            <tbody id="boqVoBody"></tbody>
+          </table>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:14px; margin-bottom:16px;">
+          <div style="background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #cbd5e1;">
+            <div style="display:flex; gap:12px; margin-bottom:10px;" class="no-print">
+              <label style="font-size:12px; font-weight:700;">VAT %: <input id="boqVatPct" type="number" step="0.1" value="11" oninput="saveBoqMeta(); renderBoqView();" style="width:65px; padding:4px;" /></label>
+              <label style="font-size:12px; font-weight:700;">Retention %: <input id="boqRetPct" type="number" step="0.1" value="5" oninput="saveBoqMeta(); renderBoqView();" style="width:65px; padding:4px;" /></label>
+            </div>
+            <table style="width:100%; font-size:13px; border-collapse:collapse;">
+              <tr style="background:#1e3a8a; color:#fff; font-weight:800;">
+                <td style="padding:6px;">GRAND TOTAL (All / Confirmed)</td>
+                <td id="boqGrandAll" style="padding:6px; text-align:right;">$0.00</td>
+                <td id="boqGrandConf" style="padding:6px; text-align:right; background:#16a34a;">$0.00</td>
+              </tr>
+              <tr>
+                <td style="padding:5px;">VAT / Tax Amount:</td>
+                <td id="boqVatAll" style="padding:5px; text-align:right;">$0.00</td>
+                <td id="boqVatConf" style="padding:5px; text-align:right;">$0.00</td>
+              </tr>
+              <tr style="font-weight:700; background:#f1f5f9;">
+                <td style="padding:5px;">Total Including VAT:</td>
+                <td id="boqIncVatAll" style="padding:5px; text-align:right;">$0.00</td>
+                <td id="boqIncVatConf" style="padding:5px; text-align:right;">$0.00</td>
+              </tr>
+              <tr>
+                <td style="padding:5px;">Retention Holdback Deduction:</td>
+                <td id="boqRetAll" style="padding:5px; text-align:right;">$0.00</td>
+                <td id="boqRetConf" style="padding:5px; text-align:right;">$0.00</td>
+              </tr>
+              <tr style="font-weight:800; font-size:14px; background:#dcfce7;">
+                <td style="padding:7px;">NET CONTRACT PAYABLE:</td>
+                <td id="boqNetAll" style="padding:7px; text-align:right;">$0.00</td>
+                <td id="boqNetConf" style="padding:7px; text-align:right; background:#16a34a; color:#fff;">$0.00</td>
+              </tr>
+            </table>
+          </div>
+
+          <div style="background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #cbd5e1; font-size:12px;">
+            <div style="font-weight:800; color:#1e3a8a; margin-bottom:6px;">CLIENT PAYMENT MILESTONES</div>
+            <table style="width:100%; border-collapse:collapse; margin-bottom:10px;" id="boqMilestonesTable">
+              <tbody id="boqMilestonesBody"></tbody>
+            </table>
+            <div style="font-weight:800; color:#1e3a8a; margin-bottom:4px;">NOTES &amp; LATE PAYMENT PENALTY CLAUSES</div>
+            <textarea id="boqNotes" rows="3" oninput="saveBoqMeta()" style="width:100%; font-size:11px; padding:6px;">1. Validity: Prices valid for the days specified above; subject to revision thereafter.
+2. Late Payment Penalty: Delay &gt; 5 days allows work suspension, delivery extension &amp; 1.5% weekly delay fee.</textarea>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:12px; padding-top:12px; border-top:1px dashed #94a3b8; font-size:12px;">
+          <div>
+            <strong>CONTRACTOR SIGNATURE &amp; STAMP</strong><br/>
+            Name: _______________________<br/>
+            Signature &amp; Date: ______________
+          </div>
+          <div>
+            <strong>CLIENT APPROVAL &amp; SIGNATURE</strong><br/>
+            Approved By / Client: ___________<br/>
+            Signature &amp; Stamp: ____________
+          </div>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:flex-end; margin-top:18px; padding-top:14px; border-top:2px solid #e2e8f0;" class="no-print">
+          <button id="boqConfirmBtn" onclick="confirmBoqPage()" class="btn-primary" style="width:auto; background:#16a34a; padding:10px 18px; margin:0;" data-ar="✅ تأكيد الصفحة لفتح التصدير" data-en="✅ Confirm Page to Unlock Export">✅ Confirm Page to Unlock Export</button>
+          <button id="boqPrintBtn" onclick="window.print()" disabled style="opacity:0.45; padding:10px 16px; border-radius:8px; border:none; background:#0f172a; color:#fff; font-weight:700; cursor:not-allowed;" data-ar="🖨️ طباعة / حفظ PDF" data-en="🖨️ Print / Save PDF">🖨️ Print / Save PDF</button>
+          <button id="boqXlsxBtn" onclick="exportProtectedBoqXlsx()" disabled style="opacity:0.45; padding:10px 16px; border-radius:8px; border:none; background:#1d4ed8; color:#fff; font-weight:700; cursor:not-allowed;" data-ar="📊 تصدير Excel محمي (.xlsx)" data-en="📊 Export Protected .xlsx">📊 Export Protected .xlsx</button>
+        </div>
       </div>
 
 
@@ -1069,7 +1245,7 @@ function cancelConfirm() { pendingAction = null; document.getElementById('confir
 
      function switchSubView(view) {
       currentSubView = view;
-      const map = { all: 'subBtnAll', labor: 'subBtnLabor', sub: 'subBtnSub', mat: 'subBtnMat', sup: 'subBtnSup', pdf: 'subBtnPdf' };
+             const map = { all: 'subBtnAll', labor: 'subBtnLabor', sub: 'subBtnSub', mat: 'subBtnMat', sup: 'subBtnSup', boq: 'subBtnBoq', pdf: 'subBtnPdf' };
       Object.keys(map).forEach(k => {
         const el = document.getElementById(map[k]);
         if (el) el.classList.toggle('active', k === view);
@@ -1082,6 +1258,11 @@ function cancelConfirm() { pendingAction = null; document.getElementById('confir
       const isPdf = view === 'pdf';
       document.getElementById('mainKpiSection').classList.toggle('hidden', !isMain);
                 document.getElementById('ledgerCard').classList.toggle('hidden', isMain);
+             const isBoq = view === 'boq';
+      if (isBoq) document.getElementById('ledgerCard').classList.add('hidden');
+      document.getElementById('boqCard')?.classList.toggle('hidden', !isBoq);
+      if (isBoq) renderBoqView();
+
       document.getElementById('mainTopNav')?.classList.toggle('hidden', !isMain);
       document.getElementById('mainRateBar')?.classList.toggle('hidden', !isMain);
       document.getElementById('mainVoiceCard')?.classList.toggle('hidden', !isMain);
@@ -1103,6 +1284,8 @@ document.querySelectorAll('#scopeFilterSelect option').forEach(opt => {
         sub: isAr ? '🏗️ صفحة المقاولين الثانويين' : '🏗️ Subcontractors Page',
         mat: isAr ? '🧱 صفحة المواد حسب نطاق العمل' : '🧱 Materials Page',
         sup: isAr ? '🚚 صفحة الموردين' : '🚚 Suppliers Page',
+                boq: isAr ? '📋 عرض الأسعار وجدول الكميات' : '📋 Multi-Offer BOQ & Quotation',
+
         pdf: isAr ? '📄 معاينة التقرير النهائي متعدد الصفحات' : '📄 Final Multi-Page PDF Report'
       };
       document.getElementById('singlePageLabel').innerText = labels[view] || '';
@@ -1598,6 +1781,333 @@ document.querySelectorAll('#scopeFilterSelect option').forEach(opt => {
       renderFilteredView();
     }
 
+    // ================= MULTI-OFFER BOQ & PROTECTED XLSX =================
+    const BOQ_UNITS = ['m²', 'm³', 'm', 'LS', 'pcs', 'kg', 'ton', 'day', 'hr'];
+    let boqHideInternal = false;
+
+    function getBoqStore() {
+      const pid = document.getElementById('activeProjectSelect')?.value || 'DEFAULT';
+      const all = JSON.parse(localStorage.getItem('bl_boq_data') || '{}');
+      if (!all[pid]) {
+        all[pid] = {
+          confirmed: false,
+          meta: { company: '', contractor: '', phone: '', email: '', project: '', client: '', vat: 11, retention: 5, notes: '' },
+          offers: [1, 2, 3, 4, 5].map(n => ({
+            offer: 'Offer ' + n,
+            date: new Date().toISOString().slice(0, 10),
+            validDays: 10,
+            status: 'Pending'
+          })),
+          milestones: [
+            { id: 'P-01', label: 'Advance Payment upon Signing', pct: 30 },
+            { id: 'P-02', label: 'Mid-Progress', pct: 30 },
+            { id: 'P-03', label: 'Finishing Stage', pct: 30 },
+            { id: 'P-04', label: 'Final Handover', pct: 10 }
+          ],
+          items: [
+            { type: 'boq', offer: 'Offer 1', scope: 'EXCAVATION', desc: '', unit: 'm³', qty: 0, cost: 0, waste: 5, ovh: 5, profit: 25, status: 'Pending' },
+            { type: 'vo', offer: 'Offer 1', scope: 'GENERAL', desc: '', unit: 'LS', qty: 0, cost: 0, waste: 0, ovh: 5, profit: 20, status: 'Pending' }
+          ]
+        };
+        localStorage.setItem('bl_boq_data', JSON.stringify(all));
+      }
+      return { all, pid, data: all[pid] };
+    }
+
+    function saveBoqStore(all) {
+      localStorage.setItem('bl_boq_data', JSON.stringify(all));
+    }
+
+    function calcBoqItem(it) {
+      const costWithWaste = (parseFloat(it.cost) || 0) * (1 + (parseFloat(it.waste) || 0) / 100);
+      const markup = 1 + ((parseFloat(it.ovh) || 0) + (parseFloat(it.profit) || 0)) / 100;
+      const unitPrice = costWithWaste * markup;
+      const totalPrice = unitPrice * (parseFloat(it.qty) || 0);
+      return { unitPrice, totalPrice };
+    }
+
+    function toggleBoqInternalCols() {
+      boqHideInternal = !boqHideInternal;
+      document.querySelectorAll('.boq-internal-col').forEach(el => el.classList.toggle('hidden', boqHideInternal));
+      const btn = document.getElementById('toggleInternalBtn');
+      const isAr = currentLang === 'ar';
+      if (btn) btn.innerText = boqHideInternal
+        ? (isAr ? '👁️ إظهار التكلفة الداخلية' : '👁️ Show Internal Calc')
+        : (isAr ? '🙈 إخفاء التكلفة الداخلية' : '🙈 Hide Internal Calc');
+    }
+
+    function saveBoqMeta() {
+      const { all, data } = getBoqStore();
+      data.meta.company = document.getElementById('boqCompany').value;
+      data.meta.contractor = document.getElementById('boqContractor').value;
+      data.meta.phone = document.getElementById('boqPhone').value;
+      data.meta.email = document.getElementById('boqEmail').value;
+      data.meta.project = document.getElementById('boqProject').value;
+      data.meta.client = document.getElementById('boqClient').value;
+      data.meta.vat = parseFloat(document.getElementById('boqVatPct').value) || 0;
+      data.meta.retention = parseFloat(document.getElementById('boqRetPct').value) || 0;
+      data.meta.notes = document.getElementById('boqNotes').value;
+      data.confirmed = false;
+      saveBoqStore(all);
+      updateBoqExportLock(false);
+    }
+
+    function addBoqRow(type) {
+      const { all, data } = getBoqStore();
+      data.items.push({ type, offer: 'Offer 1', scope: SCOPES_22[0]?.id || 'GENERAL', desc: '', unit: 'm²', qty: 0, cost: 0, waste: 5, ovh: 5, profit: 20, status: 'Pending' });
+      data.confirmed = false;
+      saveBoqStore(all);
+      renderBoqView();
+    }
+
+    function updateBoqItem(idx, field, val) {
+      const { all, data } = getBoqStore();
+      data.items[idx][field] = ['qty', 'cost', 'waste', 'ovh', 'profit'].includes(field) ? (parseFloat(val) || 0) : val;
+      data.confirmed = false;
+      saveBoqStore(all);
+      renderBoqView();
+    }
+
+    function deleteBoqItem(idx) {
+      const { all, data } = getBoqStore();
+      data.items.splice(idx, 1);
+      data.confirmed = false;
+      saveBoqStore(all);
+      renderBoqView();
+    }
+
+    function updateBoqOfferLog(i, field, val) {
+      const { all, data } = getBoqStore();
+      data.offers[i][field] = field === 'validDays' ? (parseInt(val) || 0) : val;
+      data.confirmed = false;
+      saveBoqStore(all);
+      renderBoqView();
+    }
+
+    function updateBoqMilestone(i, pct) {
+      const { all, data } = getBoqStore();
+      data.milestones[i].pct = parseFloat(pct) || 0;
+      data.confirmed = false;
+      saveBoqStore(all);
+      renderBoqView();
+    }
+
+    function confirmBoqPage() {
+      const { all, data } = getBoqStore();
+      data.confirmed = true;
+      saveBoqStore(all);
+      updateBoqExportLock(true);
+    }
+
+    function updateBoqExportLock(unlocked) {
+      ['boqPrintBtn', 'boqXlsxBtn'].forEach(id => {
+        const b = document.getElementById(id);
+        if (!b) return;
+        b.disabled = !unlocked;
+        b.style.opacity = unlocked ? '1' : '0.45';
+        b.style.cursor = unlocked ? 'pointer' : 'not-allowed';
+      });
+    }
+
+    function renderBoqView() {
+      const { data } = getBoqStore();
+      const isAr = currentLang === 'ar';
+      document.getElementById('boqCompany').value = data.meta.company || '';
+      document.getElementById('boqContractor').value = data.meta.contractor || '';
+      document.getElementById('boqPhone').value = data.meta.phone || '';
+      document.getElementById('boqEmail').value = data.meta.email || '';
+      document.getElementById('boqProject').value = data.meta.project || '';
+      document.getElementById('boqClient').value = data.meta.client || '';
+      document.getElementById('boqVatPct').value = data.meta.vat ?? 11;
+      document.getElementById('boqRetPct').value = data.meta.retention ?? 5;
+      if (data.meta.notes) document.getElementById('boqNotes').value = data.meta.notes;
+
+      const filterOffer = document.getElementById('boqOfferFilter')?.value || 'ALL';
+      let boqCount = 0, voCount = 0, grandAll = 0, grandConf = 0;
+      const offerTotals = { 'Offer 1': 0, 'Offer 2': 0, 'Offer 3': 0, 'Offer 4': 0, 'Offer 5': 0 };
+
+      let mainHtml = '', voHtml = '';
+      data.items.forEach((it, idx) => {
+        const { unitPrice, totalPrice } = calcBoqItem(it);
+        if (offerTotals[it.offer] !== undefined) offerTotals[it.offer] += totalPrice;
+        if (filterOffer !== 'ALL' && it.offer !== filterOffer) return;
+
+        grandAll += totalPrice;
+        if (it.status === 'Confirmed') grandConf += totalPrice;
+
+        const code = it.type === 'boq'
+          ? 'BOQ-' + String(++boqCount).padStart(2, '0')
+          : 'VO-' + String(++voCount).padStart(2, '0');
+
+        const offerOpts = ['Offer 1', 'Offer 2', 'Offer 3', 'Offer 4', 'Offer 5'].map(o => `<option value="${o}" ${it.offer === o ? 'selected' : ''}>${o}</option>`).join('');
+        const scopeOpts = SCOPES_22.map(s => `<option value="${s.id}" ${it.scope === s.id ? 'selected' : ''}>${isAr ? s.ar : s.en}</option>`).join('');
+        const unitOpts = BOQ_UNITS.map(u => `<option value="${u}" ${it.unit === u ? 'selected' : ''}>${u}</option>`).join('');
+        const statusBg = it.status === 'Confirmed' ? '#dcfce7' : '#fef9c3';
+
+        const row = `<tr style="border-bottom:1px solid #e2e8f0;">
+          <td style="padding:5px; font-weight:700;">${code}</td>
+          <td style="padding:4px;"><select onchange="updateBoqItem(${idx},'offer',this.value)" style="padding:4px; font-size:11px;">${offerOpts}</select></td>
+          <td style="padding:4px;"><select onchange="updateBoqItem(${idx},'scope',this.value)" style="padding:4px; font-size:11px; max-width:150px;">${scopeOpts}</select></td>
+          <td style="padding:4px;"><input value="${it.desc || ''}" onchange="updateBoqItem(${idx},'desc',this.value)" style="padding:4px; font-size:11px; width:130px;" /></td>
+          <td style="padding:4px;"><select onchange="updateBoqItem(${idx},'unit',this.value)" style="padding:4px; font-size:11px;">${unitOpts}</select></td>
+          <td style="padding:4px;"><input type="number" step="0.01" value="${it.qty}" onchange="updateBoqItem(${idx},'qty',this.value)" style="width:60px; padding:4px; font-size:11px;" /></td>
+          <td class="boq-internal-col ${boqHideInternal ? 'hidden' : ''}" style="padding:4px; background:#f8fafc;"><input type="number" step="0.01" value="${it.cost}" onchange="updateBoqItem(${idx},'cost',this.value)" style="width:65px; padding:4px; font-size:11px;" /></td>
+          <td class="boq-internal-col ${boqHideInternal ? 'hidden' : ''}" style="padding:4px; background:#f8fafc;"><input type="number" step="0.1" value="${it.waste}" onchange="updateBoqItem(${idx},'waste',this.value)" style="width:50px; padding:4px; font-size:11px;" /></td>
+          <td class="boq-internal-col ${boqHideInternal ? 'hidden' : ''}" style="padding:4px; background:#f8fafc;"><input type="number" step="0.1" value="${it.ovh}" onchange="updateBoqItem(${idx},'ovh',this.value)" style="width:50px; padding:4px; font-size:11px;" /></td>
+          <td class="boq-internal-col ${boqHideInternal ? 'hidden' : ''}" style="padding:4px; background:#f8fafc;"><input type="number" step="0.1" value="${it.profit}" onchange="updateBoqItem(${idx},'profit',this.value)" style="width:50px; padding:4px; font-size:11px;" /></td>
+          <td style="padding:5px; font-weight:700; text-align:right;">$${unitPrice.toFixed(2)}</td>
+          <td style="padding:5px; font-weight:800; text-align:right;">$${totalPrice.toFixed(2)}</td>
+          <td style="padding:4px;">
+            <select onchange="updateBoqItem(${idx},'status',this.value)" style="padding:4px; font-size:11px; font-weight:700; background:${statusBg};">
+              <option value="Pending" ${it.status === 'Pending' ? 'selected' : ''}>${isAr ? 'قيد الانتظار' : 'Pending'}</option>
+              <option value="Confirmed" ${it.status === 'Confirmed' ? 'selected' : ''}>${isAr ? 'مؤكد' : 'Confirmed'}</option>
+            </select>
+          </td>
+          <td class="no-print" style="padding:4px;"><button onclick="deleteBoqItem(${idx})" style="color:#dc2626; border:none; background:none; font-weight:800; cursor:pointer;">✕</button></td>
+        </tr>`;
+
+        if (it.type === 'boq') mainHtml += row; else voHtml += row;
+      });
+
+      document.getElementById('boqMainBody').innerHTML = mainHtml;
+      document.getElementById('boqVoBody').innerHTML = voHtml;
+
+      document.getElementById('boqOffersLogBody').innerHTML = data.offers.map((of, i) => {
+        const d = new Date(of.date || Date.now());
+        d.setDate(d.getDate() + (parseInt(of.validDays) || 0));
+        const exp = isNaN(d) ? '' : d.toISOString().slice(0, 10);
+        const stBg = of.status === 'Confirmed' ? '#dcfce7' : '#fef9c3';
+        return '<tr style="border-bottom:1px solid #cbd5e1;">' +
+          '<td style="padding:4px; font-weight:700;">' + of.offer + '</td>' +
+          '<td style="padding:4px;"><input type="date" value="' + of.date + '" onchange="updateBoqOfferLog(' + i + ',\'date\',this.value)" style="font-size:11px; padding:2px;" /></td>' +
+          '<td style="padding:4px;"><input type="number" value="' + of.validDays + '" onchange="updateBoqOfferLog(' + i + ',\'validDays\',this.value)" style="width:45px; font-size:11px; padding:2px;" /></td>' +
+          '<td style="padding:4px;">' + exp + '</td>' +
+          '<td style="padding:4px; font-weight:700;">$' + (offerTotals[of.offer] || 0).toFixed(2) + '</td>' +
+          '<td style="padding:4px;"><select onchange="updateBoqOfferLog(' + i + ',\'status\',this.value)" style="font-size:11px; padding:2px; background:' + stBg + '; font-weight:700;">' +
+            '<option value="Pending" ' + (of.status === 'Pending' ? 'selected' : '') + '>Pending</option>' +
+            '<option value="Confirmed" ' + (of.status === 'Confirmed' ? 'selected' : '') + '>Confirmed</option>' +
+          '</select></td></tr>';
+      }).join('');
+
+      const vatRate = (parseFloat(data.meta.vat) || 0) / 100;
+      const retRate = (parseFloat(data.meta.retention) || 0) / 100;
+      const vatAll = grandAll * vatRate, vatConf = grandConf * vatRate;
+      const incAll = grandAll + vatAll, incConf = grandConf + vatConf;
+      const retAll = grandAll * retRate, retConf = grandConf * retRate;
+      const netAll = incAll - retAll, netConf = incConf - retConf;
+
+      document.getElementById('boqGrandAll').innerText = '$' + grandAll.toFixed(2);
+      document.getElementById('boqGrandConf').innerText = '$' + grandConf.toFixed(2);
+      document.getElementById('boqVatAll').innerText = '$' + vatAll.toFixed(2);
+      document.getElementById('boqVatConf').innerText = '$' + vatConf.toFixed(2);
+      document.getElementById('boqIncVatAll').innerText = '$' + incAll.toFixed(2);
+      document.getElementById('boqIncVatConf').innerText = '$' + incConf.toFixed(2);
+      document.getElementById('boqRetAll').innerText = '$' + retAll.toFixed(2);
+      document.getElementById('boqRetConf').innerText = '$' + retConf.toFixed(2);
+      document.getElementById('boqNetAll').innerText = '$' + netAll.toFixed(2);
+      document.getElementById('boqNetConf').innerText = '$' + netConf.toFixed(2);
+
+      const baseMilestoneTotal = grandConf > 0 ? grandConf : grandAll;
+      document.getElementById('boqMilestonesBody').innerHTML = data.milestones.map((m, i) =>
+        '<tr style="border-bottom:1px solid #e2e8f0;">' +
+          '<td style="padding:4px; font-weight:700;">' + m.id + '</td>' +
+          '<td style="padding:4px;">' + m.label + '</td>' +
+          '<td style="padding:4px;"><input type="number" value="' + m.pct + '" onchange="updateBoqMilestone(' + i + ',this.value)" style="width:45px; padding:2px; font-size:11px;" />%</td>' +
+          '<td style="padding:4px; font-weight:700; text-align:right;">$' + (baseMilestoneTotal * (m.pct / 100)).toFixed(2) + '</td>' +
+        '</tr>'
+      ).join('');
+
+      updateBoqExportLock(!!data.confirmed);
+    }
+    async function exportProtectedBoqXlsx() {
+      const { data } = getBoqStore();
+      if (!data.confirmed) return alert('Please click Confirm Page first.');
+      if (typeof ExcelJS === 'undefined') return alert('Excel library still loading, try again in 2 seconds.');
+
+      const wb = new ExcelJS.Workbook();
+      const ws = wb.addWorksheet('BOQ Quotation');
+
+      ws.addRow(['MULTI-OFFER BOQ & QUOTATION']);
+      ws.addRow(['Company:', data.meta.company, 'Project:', data.meta.project, 'Client:', data.meta.client]);
+      ws.addRow(['Contractor:', data.meta.contractor, 'Phone:', data.meta.phone, 'Email:', data.meta.email]);
+      ws.addRow([]);
+
+      const header = ['Item ID', 'Offer #', 'Scope of Work', 'Description', 'Unit', 'Qty', 'Unit Cost', 'Wastage %', 'Overhead %', 'Profit %', 'Unit Price', 'Total Price', 'Item Status'];
+      const hRow = ws.addRow(header);
+      hRow.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+      hRow.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E3A8A' } };
+
+      const startRow = 6;
+      let bIdx = 0, vIdx = 0;
+            const inputCols = new Array(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13);
+      const formulaCols = new Array(11, 12);
+      const hiddenCols = new Array(7, 8, 9, 10);
+
+
+      data.items.forEach((it, idx) => {
+        const r = startRow + idx;
+        const code = it.type === 'boq' ? 'BOQ-' + String(++bIdx).padStart(2, '0') : 'VO-' + String(++vIdx).padStart(2, '0');
+        const scObj = SCOPES_22.find(s => s.id === it.scope);
+        const row = ws.addRow([
+          code,
+          it.offer,
+          scObj ? scObj.en : it.scope,
+          it.desc || '',
+          it.unit,
+          Number(it.qty) || 0,
+          Number(it.cost) || 0,
+          (Number(it.waste) || 0) / 100,
+          (Number(it.ovh) || 0) / 100,
+          (Number(it.profit) || 0) / 100,
+          { formula: 'G' + r + '*(1+H' + r + ')*(1+I' + r + '+J' + r + ')' },
+          { formula: 'F' + r + '*K' + r },
+          it.status
+        ]);
+
+        inputCols.forEach(col => {
+          row.getCell(col).protection = { locked: false };
+        });
+        formulaCols.forEach(col => {
+          row.getCell(col).protection = { locked: true, hidden: true };
+          row.getCell(col).numFmt = '$#,##0.00';
+        });
+      });
+
+      const endRow = startRow + data.items.length - 1;
+      ws.addRow([]);
+      const gtRow = ws.addRow(['', '', '', '', '', '', '', '', '', '', 'GRAND TOTAL (All / Confirmed):', { formula: 'SUM(L' + startRow + ':L' + endRow + ')' }, { formula: 'SUMIF(M' + startRow + ':M' + endRow + ',"Confirmed",L' + startRow + ':L' + endRow + ')' }]);
+      const vatRow = ws.addRow(['', '', '', '', '', '', '', '', '', '', 'VAT (' + data.meta.vat + '%):', { formula: 'L' + gtRow.number + '*' + ((data.meta.vat || 0) / 100) }, { formula: 'M' + gtRow.number + '*' + ((data.meta.vat || 0) / 100) }]);
+      const incRow = ws.addRow(['', '', '', '', '', '', '', '', '', '', 'Total Including VAT:', { formula: 'L' + gtRow.number + '+L' + vatRow.number }, { formula: 'M' + gtRow.number + '+M' + vatRow.number }]);
+      const retRow = ws.addRow(['', '', '', '', '', '', '', '', '', '', 'Retention (' + data.meta.retention + '%):', { formula: 'L' + gtRow.number + '*' + ((data.meta.retention || 0) / 100) }, { formula: 'M' + gtRow.number + '*' + ((data.meta.retention || 0) / 100) }]);
+      const netRow = ws.addRow(['', '', '', '', '', '', '', '', '', '', 'NET CONTRACT PAYABLE:', { formula: 'L' + incRow.number + '-L' + retRow.number }, { formula: 'M' + incRow.number + '-M' + retRow.number }]);
+
+      [gtRow, vatRow, incRow, retRow, netRow].forEach(r => {
+        r.font = { bold: true };
+        [12, 13].forEach(c => {
+          r.getCell(c).protection = { locked: true, hidden: true };
+          r.getCell(c).numFmt = '$#,##0.00';
+        });
+      });
+
+      if (boqHideInternal) {
+        hiddenCols.forEach(c => { ws.getColumn(c).hidden = true; });
+      }
+
+      await ws.protect('BuildLedger2026', {
+        selectLockedCells: true,
+        selectUnlockedCells: true,
+        formatCells: false,
+        deleteRows: false,
+        deleteColumns: false
+      });
+
+      const buf = await wb.xlsx.writeBuffer();
+      const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = (data.meta.project || 'BOQ_Quotation').replace(/\s+/g, '_') + '.xlsx';
+      a.click();
+    }
 
 
   </script>
