@@ -284,7 +284,7 @@
   <button id="tabBtnNewProj" onclick="switchTab('newProj')" class="tab-btn" style="flex:0 0 auto; white-space:nowrap;" data-ar="➕ مشروع جديد" data-en="➕ New Project">➕ مشروع جديد</button>
   <button id="tabBtnDash" onclick="switchTab('dash')" class="tab-btn active" style="flex:0 0 auto; white-space:nowrap;" data-ar="📊 لوحة التحكم" data-en="📊 Dashboard">📊 لوحة التحكم</button>
   <button onclick="toggleTts()" id="ttsBtn" class="tab-btn" style="flex:0 0 auto; white-space:nowrap;" title="Toggle Voice Reply">🔊</button>
-  <button onclick="toggleLang()" id="langBtn" class="tab-btn" style="flex:0 0 auto; white-space:nowrap;">English</button>
+   <button onclick="toggleLang()" id="langBtn" class="tab-btn hidden" style="display:none;">English</button>
   <button id="tabBtnArchive" onclick="switchTab('archive')" class="tab-btn" style="flex:0 0 auto; white-space:nowrap;" data-ar="🗂️ الأرشيف" data-en="🗂️ Archive">🗂️ الأرشيف</button>
      <button id="tabBtnAdmin" onclick="switchTab('admin'); loadAdminSubscribers();" class="tab-btn hidden" style="flex:0 0 auto; white-space:nowrap; background:#fef3c7; color:#b45309; border-color:#fcd34d;" data-ar="👑 المشتركين" data-en="👑 Admin">👑 المشتركين</button>
 
@@ -692,7 +692,7 @@
       <h3 style="margin:0; font-size:18px; font-weight:800;" data-ar="👑 إدارة اشتراكات المستخدمين" data-en="👑 Manage Subscribers">👑 إدارة اشتراكات المستخدمين</h3>
       <button type="button" onclick="loadAdminSubscribers()" class="btn-lang" style="background:#0f172a; color:#fff; border-radius:8px; padding:6px 12px; font-size:12px; cursor:pointer;" data-ar="🔄 تحديث القائمة" data-en="🔄 Refresh List">🔄 تحديث القائمة</button>
     </div>
-    <input id="adminSearchInput" type="text" oninput="renderAdminSubscribers()" placeholder="🔍 ابحث بالبريد الإلكتروني / Search by email..." style="width:100%; padding:10px; border-radius:8px; border:1px solid #cbd5e1; margin-bottom:12px; box-sizing:border-box;" />
+     <input id="adminSearchInput" type="text" oninput="renderAdminSubscribers()" data-ar-ph="🔍 ابحث بالبريد الإلكتروني..." data-en-ph="🔍 Search by email..." placeholder="🔍 ابحث بالبريد الإلكتروني..." style="width:100%; padding:10px; border-radius:8px; border:1px solid #cbd5e1; margin-bottom:12px; box-sizing:border-box;" />
     <div id="adminSubList" style="display:flex; flex-direction:column; gap:10px;"></div>
   </div>
   </section>
