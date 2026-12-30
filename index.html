@@ -239,6 +239,12 @@
       body:not(:has(#quickModal:not(.hidden))):not(:has(#boqCard:not(.hidden))) #appScreen * {
         visibility: visible !important;
       }
+        #boqCard { max-width: 100% !important; padding: 6mm !important; font-size: 9pt !important; line-height: 1.2 !important; }
+  #boqCard table { width: 100% !important; table-layout: fixed !important; border-collapse: collapse !important; font-size: 8.5pt !important; }
+  #boqCard th, #boqCard td { padding: 3px 4px !important; font-size: 8.5pt !important; white-space: normal !important; word-break: break-word !important; }
+  #boqCard input, #boqCard select, #boqCard textarea { padding: 1px 2px !important; min-height: 0 !important; height: auto !important; font-size: 8.5pt !important; width: 100% !important; }
+  #boqCard h2, #boqCard h3, #boqCard h4 { margin: 4px 0 !important; font-size: 10pt !important; }
+
       .no-print, #boqCard .no-print, #quickModal .no-print { display: none !important; }
       #boqCard .table-wrap, #quickModal .table-wrap { overflow: visible !important; }
       #boqCard select, #boqCard input, #boqCard textarea,
