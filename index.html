@@ -687,6 +687,14 @@
       </div>
 
     </div>
+             <div id="adminSection" class="card hidden no-print" style="margin-top:12px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+      <h3 style="margin:0; font-size:18px; font-weight:800;" data-ar="👑 إدارة اشتراكات المستخدمين" data-en="👑 Manage Subscribers">👑 إدارة اشتراكات المستخدمين</h3>
+      <button type="button" onclick="loadAdminSubscribers()" class="btn-lang" style="background:#0f172a; color:#fff; border-radius:8px; padding:6px 12px; font-size:12px; cursor:pointer;" data-ar="🔄 تحديث القائمة" data-en="🔄 Refresh List">🔄 تحديث القائمة</button>
+    </div>
+    <input id="adminSearchInput" type="text" oninput="renderAdminSubscribers()" placeholder="🔍 ابحث بالبريد الإلكتروني / Search by email..." style="width:100%; padding:10px; border-radius:8px; border:1px solid #cbd5e1; margin-bottom:12px; box-sizing:border-box;" />
+    <div id="adminSubList" style="display:flex; flex-direction:column; gap:10px;"></div>
+  </div>
   </section>
   <div id="quickModal" class="modal-backdrop hidden no-print">
     <div class="modal-card">
@@ -698,14 +706,7 @@
       </div>
     </div>
   </div>
-  <div id="adminSection" class="card hidden no-print" style="margin-top:12px;">
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
-      <h3 style="margin:0; font-size:18px; font-weight:800;" data-ar="👑 إدارة اشتراكات المستخدمين" data-en="👑 Manage Subscribers">👑 إدارة اشتراكات المستخدمين</h3>
-      <button type="button" onclick="loadAdminSubscribers()" class="btn-lang" style="background:#0f172a; color:#fff; border-radius:8px; padding:6px 12px; font-size:12px; cursor:pointer;" data-ar="🔄 تحديث القائمة" data-en="🔄 Refresh List">🔄 تحديث القائمة</button>
-    </div>
-    <input id="adminSearchInput" type="text" oninput="renderAdminSubscribers()" placeholder="🔍 ابحث بالبريد الإلكتروني / Search by email..." style="width:100%; padding:10px; border-radius:8px; border:1px solid #cbd5e1; margin-bottom:12px; box-sizing:border-box;" />
-    <div id="adminSubList" style="display:flex; flex-direction:column; gap:10px;"></div>
-  </div>
+
 
   <script>
     let sb = null, currentLang = 'ar', currentUser = null, pendingAction = null, ttsEnabled = true;
@@ -795,6 +796,7 @@
       if (!ttsEnabled) {
         if (currentAudioEl) { currentAudioEl.pause(); currentAudioEl = null; }
         if (window.speechSynthesis) window.speechSynthesis.cancel();
+ 
       }
     }
 
