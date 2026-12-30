@@ -199,7 +199,7 @@
 #boqMilestonesTable input { width: 58px !important; padding: 4px !important; font-size: 13px !important; text-align: center; }
 
     @media print {
-      @page { size: landscape; margin: 10mm; }
+     @page { size: A4 portrait; margin: 10mm; }
       body * { visibility: hidden; }
       body:has(#quickModal:not(.hidden)) #quickModal,
       body:has(#quickModal:not(.hidden)) #quickModal * {
@@ -223,7 +223,7 @@
         left: 0 !important;
         top: 0 !important;
         width: 100% !important;
-        min-width: 960px !important;
+      min-width: 100% !important;
         margin: 0 !important;
         padding: 10px !important;
         box-shadow: none !important;
