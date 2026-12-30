@@ -308,6 +308,8 @@
     const SUPABASE_URL = ["https://lljlyjpolzbzdnpaotbd", "supabase", "co"].join(".");
     const SUPABASE_KEY = "sb_publishable_LyVzxfzCP4oEp-JvMpEK0w_e-6iMD5z";
     const WHISH_PHONE = "+961 70 580 584";
+    const ADMIN_EMAIL = "buildledgerpro1@gmail.com";
+
   </script>
 
     <header class="no-print" style="width:100%; background:#0f172a; padding:10px 14px; box-sizing:border-box;">
@@ -1084,7 +1086,12 @@
       }
     }
 
-    async function loadAdminSubscribers() {
+    async function loadAdminSubscribers() {  const { data: { user } } = await sb.auth.getUser();
+  if (!user || user.email?.toLowerCase() !== 'buildledgerpro1@gmail.com') {
+    document.getElementById('adminSection')?.classList.add('hidden');
+    return;
+  }
+
       const box = document.getElementById('adminSubList');
       if (box) box.innerHTML = '<p style="text-align:center; color:#64748b;">Loading...</p>';
       const res = await sb.from('subscriptions').select('*').order('expiry_date', { ascending: false });
