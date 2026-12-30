@@ -2467,7 +2467,7 @@ document.querySelectorAll('#scopeFilterSelect option').forEach(opt => {
           filename: fileName,
           image: { type: 'jpeg', quality: 0.95 },
           html2canvas: { scale: 1.5, useCORS: true, logging: false },
-          jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
+             jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
         }).from(clone).save();
       } catch (err) {
         console.error(err);
