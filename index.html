@@ -863,6 +863,28 @@
 
       renderFilteredView();
       renderArchiveList();
+            const isEn = currentLang === 'en';
+      document.querySelectorAll('[data-ph-en],[data-en-ph]').forEach(el => {
+        const ph = isEn ? (el.getAttribute('data-ph-en') || el.getAttribute('data-en-ph')) : (el.getAttribute('data-ph-ar') || el.getAttribute('data-ar-ph'));
+        if (ph) el.placeholder = ph;
+        el.dir = isEn ? 'ltr' : 'rtl';
+        el.style.textAlign = isEn ? 'left' : 'right';
+      });
+      const fcb = document.getElementById('finalConfirmProjBtn');
+      if (fcb && fcb.innerText.trim()) {
+        fcb.innerText = fcb.innerText.replace('تأكيد نهائي', 'Final Confirm').replace('مؤكد نهائياً', 'Confirmed');
+      }
+      if (isEn) {
+        const map = { 'العمالة': 'Labor', 'المقاولون': 'Subcontractors', 'الموردون': 'Suppliers', 'المواد': 'Materials', 'العميل:': 'Client:' };
+        document.querySelectorAll('#appScreen span, #appScreen div, #appScreen h3, #appScreen h4, #appScreen button').forEach(el => {
+          if (el.children.length === 0 && el.textContent) {
+            let t = el.textContent;
+            Object.keys(map).forEach(ar => { if (t.includes(ar)) t = t.replaceAll(ar, map[ar]); });
+            if (t !== el.textContent) el.textContent = t;
+          }
+        });
+      }
+
     }
 
     function switchTab(tab) {
