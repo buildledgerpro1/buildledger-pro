@@ -711,6 +711,9 @@
     let sb = null, currentLang = 'ar', currentUser = null, pendingAction = null, ttsEnabled = true;
         let allProjects = new Array(), archivedProjects = new Array(), allExpenses = new Array(), allLabor = new Array(), allPayments = new Array(), allSubs = new Array();
        let currentSubView = 'all', qmState = null, confirmedPages = {};
+     const ADMIN_EMAIL = 'buildledgerpro1@gmail.com';
+ let adminSubCache = [];
+
     const SCOPES_22 = [
       { id: 'Site Mobilization & Clearing', ar: '1. تجهيز وتنظيف الموقع', en: '1. Site Mobilization & Clearing' },
       { id: 'Excavation & Earthworks', ar: '2. حفريات وأعمال ترابية', en: '2. Excavation & Earthworks' },
@@ -782,8 +785,6 @@
       document.getElementById('lbpRateInput').value = 89500;
       localStorage.setItem('bl_lbp_rate', 89500);
     }
-
-    document.getElementById('whishDisplay').innerText = "Whish / OMT: " + WHISH_PHONE;
 
     function getRate() { return Number(document.getElementById('lbpRateInput').value) || 89500; }
     function saveRate() { localStorage.setItem('bl_lbp_rate', getRate()); renderFilteredView(); }
@@ -944,9 +945,7 @@
       checkSubscription();
     }
 
-     const ADMIN_EMAIL = 'buildledgerpro1@gmail.com';
-    let adminSubCache = [];
-
+   
     async function checkSubscription() {
       const isAdmin = currentUser && currentUser.email && currentUser.email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
       const adminBtn = document.getElementById('tabBtnAdmin');
