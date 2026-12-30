@@ -286,6 +286,8 @@
   <button onclick="toggleTts()" id="ttsBtn" class="tab-btn" style="flex:0 0 auto; white-space:nowrap;" title="Toggle Voice Reply">🔊</button>
   <button onclick="toggleLang()" id="langBtn" class="tab-btn" style="flex:0 0 auto; white-space:nowrap;">English</button>
   <button id="tabBtnArchive" onclick="switchTab('archive')" class="tab-btn" style="flex:0 0 auto; white-space:nowrap;" data-ar="🗂️ الأرشيف" data-en="🗂️ Archive">🗂️ الأرشيف</button>
+     <button id="tabBtnAdmin" onclick="switchTab('admin'); loadAdminSubscribers();" class="tab-btn hidden" style="flex:0 0 auto; white-space:nowrap; background:#fef3c7; color:#b45309; border-color:#fcd34d;" data-ar="👑 المشتركين" data-en="👑 Admin">👑 المشتركين</button>
+
 </div>
 
 <div id="mainRateBar" class="rate-bar no-print">
@@ -696,6 +698,14 @@
       </div>
     </div>
   </div>
+  <div id="adminSection" class="card hidden no-print" style="margin-top:12px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+      <h3 style="margin:0; font-size:18px; font-weight:800;" data-ar="👑 إدارة اشتراكات المستخدمين" data-en="👑 Manage Subscribers">👑 إدارة اشتراكات المستخدمين</h3>
+      <button type="button" onclick="loadAdminSubscribers()" class="btn-lang" style="background:#0f172a; color:#fff; border-radius:8px; padding:6px 12px; font-size:12px; cursor:pointer;" data-ar="🔄 تحديث القائمة" data-en="🔄 Refresh List">🔄 تحديث القائمة</button>
+    </div>
+    <input id="adminSearchInput" type="text" oninput="renderAdminSubscribers()" placeholder="🔍 ابحث بالبريد الإلكتروني / Search by email..." style="width:100%; padding:10px; border-radius:8px; border:1px solid #cbd5e1; margin-bottom:12px; box-sizing:border-box;" />
+    <div id="adminSubList" style="display:flex; flex-direction:column; gap:10px;"></div>
+  </div>
 
   <script>
     let sb = null, currentLang = 'ar', currentUser = null, pendingAction = null, ttsEnabled = true;
@@ -864,6 +874,7 @@
 }
 
       document.getElementById('tabDash').classList.toggle('hidden', tab !== 'dash');
+            document.getElementById('adminSection')?.classList.toggle('hidden', tab !== 'admin');
       document.getElementById('tabNewProj').classList.toggle('hidden', tab !== 'newProj');
       document.getElementById('tabArchive').classList.toggle('hidden', tab !== 'archive');
       document.getElementById('tabBtnDash').classList.toggle('active', tab === 'dash');
@@ -933,7 +944,21 @@
       checkSubscription();
     }
 
+     const ADMIN_EMAIL = 'buildledgerpro1@gmail.com';
+    let adminSubCache = [];
+
     async function checkSubscription() {
+      const isAdmin = currentUser && currentUser.email && currentUser.email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+      const adminBtn = document.getElementById('tabBtnAdmin');
+      if (adminBtn) adminBtn.classList.toggle('hidden', !isAdmin);
+
+      if (isAdmin) {
+        document.getElementById('lockScreen').classList.add('hidden');
+        document.getElementById('appScreen').classList.remove('hidden');
+        loadDashboard();
+        return;
+      }
+
       const res = await sb.from('subscriptions').select('*').eq('user_id', currentUser.id).maybeSingle();
       const data = res.data;
       if (data && data.status && data.status.toLowerCase() === 'active' && (!data.expiry_date || new Date(data.expiry_date) >= new Date())) {
@@ -946,6 +971,67 @@
         document.getElementById('appScreen').classList.add('hidden');
       }
     }
+
+    async function loadAdminSubscribers() {
+      const box = document.getElementById('adminSubList');
+      if (box) box.innerHTML = '<p style="text-align:center; color:#64748b;">Loading...</p>';
+      const res = await sb.from('subscriptions').select('*').order('expiry_date', { ascending: false });
+      if (res.error) { alert(res.error.message); return; }
+      adminSubCache = res.data || [];
+      renderAdminSubscribers();
+    }
+
+    function renderAdminSubscribers() {
+      const box = document.getElementById('adminSubList');
+      if (!box) return;
+      const q = (document.getElementById('adminSearchInput')?.value || '').trim().toLowerCase();
+      const list = adminSubCache.filter(s => (s.email || s.user_id || '').toLowerCase().includes(q));
+      if (!list.length) {
+        box.innerHTML = '<p style="text-align:center; color:#64748b;">No subscribers found.</p>';
+        return;
+      }
+      const now = new Date();
+      box.innerHTML = list.map(s => {
+        const exp = s.expiry_date ? new Date(s.expiry_date) : null;
+        const active = s.status && s.status.toLowerCase() === 'active' && (!exp || exp >= now);
+        const expText = exp ? exp.toISOString().slice(0, 10) : 'None';
+        const label = s.email || s.user_id;
+        return `
+          <div style="border:1px solid ${active ? '#86efac' : '#fecaca'}; background:${active ? '#f0fdf4' : '#fef2f2'}; border-radius:10px; padding:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+              <strong dir="ltr" style="font-size:14px; color:#0f172a; word-break:break-all;">${label}</strong>
+              <span style="font-size:12px; font-weight:800; padding:3px 8px; border-radius:999px; background:${active ? '#16a34a' : '#dc2626'}; color:#fff;">
+                ${active ? 'ACTIVE' : 'EXPIRED'} (${expText})
+              </span>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:10px;">
+              <button type="button" onclick="updateSubDays('${s.user_id}', 30)" style="background:#16a34a; color:#fff; border:none; border-radius:8px; padding:7px 10px; font-size:12px; font-weight:700; cursor:pointer;">+30 Days</button>
+              <button type="button" onclick="updateSubDays('${s.user_id}', 365)" style="background:#2563eb; color:#fff; border:none; border-radius:8px; padding:7px 10px; font-size:12px; font-weight:700; cursor:pointer;">+1 Year</button>
+              <button type="button" onclick="revokeSubUser('${s.user_id}')" style="background:#dc2626; color:#fff; border:none; border-radius:8px; padding:7px 10px; font-size:12px; font-weight:700; cursor:pointer;">Revoke / Stop</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    async function updateSubDays(uid, days) {
+      const existing = adminSubCache.find(x => x.user_id === uid);
+      const base = (existing && existing.expiry_date && new Date(existing.expiry_date) > new Date())
+        ? new Date(existing.expiry_date)
+        : new Date();
+      base.setDate(base.getDate() + days);
+      const iso = base.toISOString();
+      const res = await sb.from('subscriptions').update({ status: 'active', expiry_date: iso }).eq('user_id', uid);
+      if (res.error) { alert(res.error.message); return; }
+      await loadAdminSubscribers();
+    }
+
+    async function revokeSubUser(uid) {
+      if (!confirm('Revoke access for this subscriber?')) return;
+      const res = await sb.from('subscriptions').update({ status: 'inactive', expiry_date: '2025-01-01T00:00:00Z' }).eq('user_id', uid);
+      if (res.error) { alert(res.error.message); return; }
+      await loadAdminSubscribers();
+    }
+
 
     async function toggleRecording() {
       const btn = document.getElementById('micBtn'), status = document.getElementById('micStatus');
@@ -1842,7 +1928,6 @@ document.querySelectorAll('#scopeFilterSelect option').forEach(opt => {
 
     function renameSavedPdf(id) {
       const rec = pdfRecords.find(r => r.id === id);
-      if (!rec) return;
       const next = prompt(currentLang === 'ar' ? 'تعديل اسم ملف PDF:' : 'Rename PDF record:', rec.title);
       if (next && next.trim()) {
         rec.title = next.trim();
