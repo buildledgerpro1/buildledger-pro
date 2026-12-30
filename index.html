@@ -138,13 +138,13 @@
     .pdf-page-block { background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 18px; margin-bottom: 18px; }
     .pdf-header-box { border: 2px solid #0f172a; border-radius: 10px; padding: 12px 16px; margin-bottom: 14px; background: #f8fafc; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
     @media print {
-        #pdfPrintableArea { padding: 10mm !important; }
-    .pdf-page-block { border: none !important; padding: 0 !important; margin: 0 !important; page-break-after: always; break-after: page; }
-    .pdf-page-block:last-child { page-break-after: auto; break-after: auto; }
-    .pdf-header-box { border: 2px solid #000 !important; background: #f1f5f9 !important; padding: 20px 24px !important; margin-bottom: 24px !important; }
-    .pdf-header-box * { font-size: 16pt !important; line-height: 1.45 !important; }
-    #pdfPrintableArea .pdf-page-block:first-of-type { display: flex !important; flex-direction: column !important; min-height: 265mm !important; }
-    #pdfPrintableArea .pdf-page-block:first-of-type table, #pdfPrintableArea .pdf-page-block:first-of-type .table-wrap { margin-top: 55mm !important; margin-bottom: auto !important; width: 100% !important; }
+    #pdfPrintableArea { padding: 10mm !important; background: #ffffff !important; z-index: 99999 !important; min-height: 100vh !important; }
+  .pdf-page-block { border: none !important; padding: 0 !important; margin: 0 !important; page-break-after: always; break-after: page; background: #ffffff !important; }
+  .pdf-page-block:last-child { page-break-after: auto; break-after: auto; }
+  .pdf-header-box { border: 2px solid #000 !important; background: #f1f5f9 !important; padding: 18px 22px !important; margin-bottom: 24px !important; }
+  .pdf-header-box * { font-size: 13.5pt !important; line-height: 1.45 !important; }
+  #pdfPrintableArea .pdf-page-block:first-of-type { display: flex !important; flex-direction: column !important; min-height: 265mm !important; }
+  #pdfPrintableArea .pdf-page-block:first-of-type table, #pdfPrintableArea .pdf-page-block:first-of-type .table-wrap { margin-top: 35mm !important; margin-bottom: auto !important; width: 100% !important; }
 
   }
 
