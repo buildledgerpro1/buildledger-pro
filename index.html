@@ -12,6 +12,17 @@
       window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js'));
     }
   </script>
+     <script>
+    (function() {
+      const g = document.createElement('script');
+      g.src = ['https://apis', 'google', 'com/js/platform.js'].join('.');
+      g.async = true;
+      g.defer = true;
+      document.head.appendChild(g);
+    })();
+  </script>
+
+
 
 <script>
     (function() {
@@ -378,6 +389,8 @@
    <button onclick="toggleLang()" id="langBtn" class="tab-btn hidden" style="display:none;">English</button>
   <button id="tabBtnArchive" onclick="switchTab('archive')" class="tab-btn" style="flex:0 0 auto; white-space:nowrap;" data-ar="🗂️ الأرشيف" data-en="🗂️ Archive">🗂️ الأرشيف</button>
      <button id="tabBtnAdmin" onclick="switchTab('admin'); loadAdminSubscribers();" class="tab-btn hidden" style="flex:0 0 auto; white-space:nowrap; background:#fef3c7; color:#b45309; border-color:#fcd34d;" data-ar="👑 المشتركين" data-en="👑 Admin">👑 المشتركين</button>
+    <button type="button" onclick="prepareGoogleDriveBackup()" class="tab-btn" style="flex:0 0 auto; white-space:nowrap; background:#e0f2fe; color:#0369a1; border-color:#7dd3fc;" data-ar="☁️ حفظ في Drive" data-en="☁️ Save to Drive">☁️ Save to Drive</button>
+    <div id="gdriveSaveContainer" style="flex:0 0 auto; display:inline-flex; align-items:center;"></div>
 
 </div>
 
@@ -2505,6 +2518,32 @@ document.querySelectorAll('#scopeFilterSelect option').forEach(opt => {
         noPrints.forEach(n => n.style.display = '');
       }
   }
+function prepareGoogleDriveBackup() {
+  const backupObj = {};
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    backupObj[k] = localStorage.getItem(k);
+  }
+  const jsonStr = JSON.stringify(backupObj, null, 2);
+  const blob = new Blob([jsonStr], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const fileName = 'BuildLedger_Backup_' + new Date().toISOString().slice(0, 10) + '.json';
+
+  const container = document.getElementById('gdriveSaveContainer');
+  if (container && window.gapi && gapi.savetodrive) {
+    container.innerHTML = '';
+    gapi.savetodrive.render(container, {
+      src: url,
+      filename: fileName,
+      sitename: 'BuildLedger Pro'
+    });
+  } else {
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    a.click();
+  }
+}
 
 
   </script>
