@@ -308,7 +308,7 @@
     const SUPABASE_URL = ["https://lljlyjpolzbzdnpaotbd", "supabase", "co"].join(".");
     const SUPABASE_KEY = "sb_publishable_LyVzxfzCP4oEp-JvMpEK0w_e-6iMD5z";
     const WHISH_PHONE = "+961 70 580 584";
-    const ADMIN_EMAIL = "buildledgerpro1@gmail.com";
+ 
 
   </script>
 
@@ -988,6 +988,7 @@
     return;
   }
 }
+  if (tab === 'admin' && (!currentUser || currentUser.email?.toLowerCase() !== ADMIN_EMAIL.toLowerCase())) return;
 
       document.getElementById('tabDash').classList.toggle('hidden', tab !== 'dash');
             document.getElementById('adminSection')?.classList.toggle('hidden', tab !== 'admin');
