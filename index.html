@@ -356,29 +356,26 @@
 
    <section id="lockScreen" class="container hidden" style="max-width:440px; margin:28px auto; background:#ffffff; border:1px solid #cbd5e1; border-radius:16px; padding:24px 20px; box-shadow:0 8px 24px rgba(15,23,42,0.06); text-align:center;">
     <div style="width:48px; height:48px; margin:0 auto 10px; border-radius:50%; background:#f1f5f9; display:flex; align-items:center; justify-content:center; font-size:22px;">🔒</div>
-    <h2 style="margin:0 0 6px; font-size:18px; font-weight:600; color:#0f172a;" data-ar="الاشتراك غير مفعل أو منتهي الصلاحية" data-en="Subscription Inactive or Expired">الاشتراك غير مفعل أو منتهي الصلاحية</h2>
-    <p style="margin:0 0 14px; font-size:13px; font-weight:400; line-height:1.55; color:#111827;" data-ar="لتفعيل حسابك فوراً، يرجى تحويل قيمة الاشتراك عبر Whish Money أو OMT وإرسال صورة الإيصال عبر واتساب:" data-en="To activate your account immediately, transfer your subscription via Whish Money or OMT and send the receipt on WhatsApp:">لتفعيل حسابك فوراً، يرجى تحويل قيمة الاشتراك عبر Whish Money أو OMT وإرسال صورة الإيصال عبر واتساب:</p>
+  <h2 data-ar="حسابك قيد التفعيل" data-en="Account Pending Activation">حسابك قيد التفعيل</h2>
+<p style="font-size:14px; color:#475569; line-height:1.6; margin-bottom:16px;" 
+   data-ar="هذا الحساب غير مفعّل حالياً. يرجى التأكد من تفعيل حسابك عبر قنواتنا الرسمية، ثم الضغط على زر التحديث أدناه للبدء." 
+   data-en="Your account is currently inactive. Once your account is activated through our official channels, tap the refresh button below to continue.">
+   هذا الحساب غير مفعّل حالياً. يرجى التأكد من تفعيل حسابك عبر قنواتنا الرسمية، ثم الضغط على زر التحديث أدناه للبدء.
+</p>
 
-    <div class="details-box" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:14px 12px; text-align:center;">
-      <p id="userEmailDisplay" dir="ltr" style="margin:0 0 8px; font-size:13.5px; font-weight:500; color:#0f172a; word-break:break-all;"></p>
-      <p style="margin:0 0 10px; font-size:13.5px; font-weight:500; color:#0f172a; padding-bottom:10px; border-bottom:1px solid #e2e8f0;" data-ar="💳 شهرياً: $15 &nbsp;|&nbsp; سنوياً: $149 (وفّر $31)" data-en="💳 Monthly: $15 &nbsp;|&nbsp; Yearly: $149 (Save $31)">💳 شهرياً: $15 &nbsp;|&nbsp; سنوياً: $149 (وفّر $31)</p>
+<div class="details-box" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:14px 12px; text-align:center; margin-bottom:16px;">
+  <p id="userEmailDisplay" dir="ltr" style="margin:0; font-size:13.5px; font-weight:500; color:#0f172a; word-break:break-all;"></p>
+</div>
 
-      <div style="margin:0 0 8px; display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:6px; font-size:13.5px; font-weight:500;">
-        <span style="color:#dc2626;" data-ar="Whish Money:" data-en="Whish Money:">Whish Money:</span>
-        <span id="whishNumText" dir="ltr" style="color:#111827;">+961 70 580 584</span>
-        <button type="button" onclick="navigator.clipboard.writeText('+96170580584'); alert(document.documentElement.lang==='en'?'Copied!':'تم النسخ!');" style="width:auto; display:inline-block; padding:2px 8px; font-size:11px; border-radius:6px; border:1px solid #cbd5e1; background:#ffffff; color:#0f172a; cursor:pointer; font-weight:500;" data-ar="📋 نسخ" data-en="📋 Copy">📋 نسخ</button>
-      </div>
+<button type="button" onclick="location.reload()" style="width:100%; background:#2563eb; color:white; border:none; padding:12px; border-radius:10px; font-size:15px; font-weight:600; cursor:pointer; margin-bottom:10px;" 
+        data-ar="تحديث حالة الاشتراك" data-en="Refresh Subscription Status">
+  تحديث حالة الاشتراك
+</button>
 
-      <p style="margin:0; font-size:13.5px; font-weight:500;">
-        <span style="color:#dc2626;" data-ar="OMT:" data-en="OMT:">OMT:</span>
-        <span dir="ltr" style="color:#111827;">MAHER BOU DERGHAM</span>
-      </p>
-    </div>
-
-    <button type="button" onclick="const em = document.getElementById('userEmailDisplay').innerText || ''; const msg = encodeURIComponent('Hello BuildLedger Pro, I transferred my subscription via Whish/OMT. Please activate my account: ' + em); window.open(['https://wa', 'me/96170580584?text='].join('.')
-);" style="width:100%; background:#16a34a; color:#ffffff; border:none; border-radius:10px; padding:11px; font-weight:600; font-size:13.5px; cursor:pointer; margin-top:12px;" data-ar="📲 إرسال إيصال الدفع عبر واتساب" data-en="📲 Send Payment Receipt on WhatsApp">📲 إرسال إيصال الدفع عبر واتساب</button>
-
-    <button type="button" onclick="checkSubscription()" style="width:100%; background:#0f172a; color:#ffffff; border:none; border-radius:10px; padding:10px; font-weight:500; font-size:13px; cursor:pointer; margin-top:8px;" data-ar="تحديث حالة الاشتراك" data-en="Refresh Subscription Status">تحديث حالة الاشتراك</button>
+<button type="button" onclick="logout()" style="width:100%; background:transparent; color:#64748b; border:1px solid #cbd5e1; padding:10px; border-radius:10px; font-size:14px; font-weight:500; cursor:pointer;" 
+        data-ar="تسجيل الخروج" data-en="Sign Out">
+  تسجيل الخروج
+</button>
   </section>
 
  
