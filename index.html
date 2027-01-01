@@ -1054,7 +1054,14 @@
         ? await sb.auth.signInWithPassword({ email, password })
         : await sb.auth.signUp({ email, password });
       if (res.error) { msg.innerText = res.error.message; return; }
-      initSession();
+        
+    if (mode !== 'login' && res.data?.user) {
+      await sb.from('subscriptions').upsert({
+        email: res.data.user.email.toLowerCase(),
+        expiry_date: '2000-01-01'
+      }, { onConflict: 'email' });
+    }
+    initSession();
     }
 
     async function logout() { if (sb) await sb.auth.signOut(); location.reload(); }
