@@ -2,7 +2,7 @@
       "relation": ["delegate_permission/common.handle_all_urls"],
       "target": {
         "namespace": "android_app",
-        "package_name": "io.github.buildledgerpro1.twa",
-        "sha256_cert_fingerprints": ["EC:BD:73:18:19:31:81:D3:8F:14:15:C1:EB:91:2F:A4:DF:E5:F8:45:CB:4F:24:20:C0:AE:F0:5E:8D:BC:6E:86"]
+        "package_name": "dev.pages.buildledger_pro.twa",
+        "sha256_cert_fingerprints": ["62:75:A7:67:B6:4C:DF:2C:72:F2:27:F2:B5:60:F8:56:A6:D6:CB:6F:60:51:DC:9E:B1:D6:33:C1:4D:D8:AD:85"]
       }
     }]
