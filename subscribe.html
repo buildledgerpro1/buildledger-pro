@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BuildLedger Pro - تفعيل الاشتراك</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 16px;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 24px 20px;
+      max-width: 420px;
+      width: 100%;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      text-align: center;
+    }
+    .details-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 14px 12px;
+      text-align: center;
+      margin: 16px 0;
+    }
+    .copy-btn {
+      background: #e2e8f0;
+      border: none;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .wa-btn {
+      width: 100%;
+      background: #16a34a;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <div style="font-size: 28px; margin-bottom: 8px;">🔒</div>
+  <h2 style="margin: 0 0 8px; font-size: 20px;">تفعيل اشتراك BuildLedger Pro</h2>
+  <p style="font-size: 14px; color: #475569; line-height: 1.6; margin: 0;">
+    لتفعيل حسابك فوراً، يرجى تحويل قيمة الاشتراك عبر <strong>Whish Money</strong> أو <strong>OMT</strong> وإرسال صورة الإيصال عبر واتساب.
+  </p>
+
+  <div class="details-box">
+    <p style="margin: 0 0 10px; font-size: 13.5px; font-weight: 600; color: #0f172a; padding-bottom: 10px; border-bottom: 1px solid #e2e8f0;">
+      💳 شهرياً: $15 &nbsp;|&nbsp; سنوياً: $149 (وفّر $31)
+    </p>
+
+    <div style="margin: 0 0 8px; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px; font-size: 13.5px; font-weight: 500;">
+      <span style="color: #dc2626;">Whish Money:</span>
+      <span dir="ltr" style="color: #111827;">+961 70 580 584</span>
+      <button type="button" class="copy-btn" onclick="navigator.clipboard.writeText('+96170580584'); alert('تم نسخ الرقم!');">نسخ</button>
+    </div>
+
+    <p style="margin: 0; font-size: 13.5px; font-weight: 500;">
+      <span style="color: #dc2626;">OMT:</span>
+      <span dir="ltr" style="color: #111827;">MAHER BOU DERGHAM</span>
+    </p>
+  </div>
+
+  <button type="button" class="wa-btn" onclick="sendWhatsAppReceipt()">
+    إرسال إيصال الدفع عبر واتساب
+  </button>
+</div>
+
+<script>
+  function sendWhatsAppReceipt() {
+    var base = "https://whatsapp.com";
+    var path = "/send?phone=";
+    var phone = "96170580584";
+    var text = encodeURIComponent("مرحباً، أرغب بتفعيل اشتراك BuildLedger Pro. مرفق صورة إيصال الدفع.");
+    window.open(base + path + phone + "&text=" + text, "_blank");
+  }
+
+</script>
+
+</body>
+</html>
+
+
