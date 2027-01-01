@@ -1,8 +1,15 @@
-[{
-      "relation": ["delegate_permission/common.handle_all_urls"],
-      "target": {
-        "namespace": "android_app",
-        "package_name": "dev.pages.buildledger_pro.twa",
-        "sha256_cert_fingerprints": ["62:75:A7:67:B6:4C:DF:2C:72:F2:27:F2:B5:60:F8:56:A6:D6:CB:6F:60:51:DC:9E:B1:D6:33:C1:4D:D8:AD:85"]
-      }
-    }]
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "dev.pages.buildledger_pro.twa",
+      "sha256_cert_fingerprints": [
+        "C0:17:C0:02:BD:78:2D:2A:E6:58:90:0C:37:F0:30:37:41:4A:A6:D9:D5:8B:28:44:5A:44:25:AE:9A:B9:47:83",
+        "62:75:B1:70:6D:9D:17:58:42:91:C2:CE:BC:8D:E5:0C:43:39:57:50:73:A9:BD:C4:AF:9A:50:C1:48:66:C3:4A"
+      ]
+    }
+  }
+]
