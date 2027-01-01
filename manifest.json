@@ -2,18 +2,18 @@
   "name": "BuildLedger Pro",
   "short_name": "BuildLedger",
   "description": "Construction Project Management, BOQ Quotations, Ledger & Client Meetings",
-  "start_url": "/buildledger-pro/",
-  "scope": "/buildledger-pro/",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#0f172a",
   "theme_color": "#1e3a8a",
   "icons": [
     {
-      "src": "/buildledger-pro/icon-512.png",
+      "src": "/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any"
+      "purpose": "any maskable"
     }
   ]
 }
